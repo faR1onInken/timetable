@@ -1,22 +1,150 @@
-<div class="next-subject">Информатика</div>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виджет Расписания</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #fff;
+        }
+        .widget-box {
+            width: 320px;
+            height: 480px; 
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a1a 100%);
+            border-radius: 24px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+        .header {
+            font-size: 12px;
+            color: #aaaaaa;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        .main-content {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+        }
+        .left-block {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .subject-title {
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .time-display {
+            font-size: 22px;
+            font-weight: bold;
+            color: #e0e0a0;
+            margin-bottom: 8px;
+        }
+        .cabinet {
+            font-size: 10px;
+            color: #aaa;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 8px;
+            display: inline-block;
+            align-self: flex-start;
+        }
+        .right-block {
+            flex: 1.2;
+            background-color: rgba(42, 42, 26, 0.8);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .right-header {
+            font-size: 10px;
+            color: #aaaaaa;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .next-item {
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 6px;
+        }
+        .next-item:last-child {
+            border-bottom: none;
+        }
+        .next-subject {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .next-time {
+            font-size: 10px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="widget-box">
+        <div class="header" id="status-text">УРОКИ ЗАКОНЧИЛИСЬ</div>
+        
+        <div class="main-content">
+            <div class="left-block">
+                <div class="subject-title" id="current-subject">География</div>
+                <div class="time-display" id="current-time">10:05 - 10:45</div>
+                <div class="cabinet" id="current-cab">каб. 39</div>
+            </div>
+
+            <div class="right-block">
+                <div class="right-header">ДАЛЬШЕ</div>
+                
+                <div class="next-item">
+                    <div class="next-subject">Информатика</div>
+                    <div class="next-time">11:45 • каб. 28</div>
+                </div>
+                
+                <div class="next-item">
+                    <div class="next-subject">Информатика</div>
                     <div class="next-time">12:25 • каб. 28</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Скрипт, который считает время -->
     <script>
-        // ВСТАВЬ СЮДА СВОИ УРОКИ (время в формате ЧЧММ, например 10:05 = 1005)
         const schedule = [
-            { start: 830, end: 915, name: "География", cab: "39" },
+21:19
+{ start: 830, end: 915, name: "География", cab: "39" },
             { start: 925, end: 1010, name: "Математика", cab: "12" },
             { start: 1025, end: 1110, name: "Информатика", cab: "28" }
         ];
 
         function updateWidget() {
             const now = new Date();
-            const currentMins = now.getHours() * 100 + now.getMinutes(); // Например 1045
+            const currentMins = now.getHours() * 100 + now.getMinutes();
             
             const statusEl = document.getElementById('status-text');
             const subjEl = document.getElementById('current-subject');
@@ -61,7 +189,6 @@
             return s.slice(0, s.length-2) + ":" + s.slice(s.length-2);
         }
 
-        // Запуск обновления каждую минуту
         updateWidget();
         setInterval(updateWidget, 60000);
     </script>
