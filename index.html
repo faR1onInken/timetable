@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        /* Скругляем саму страницу и прячем всё лишнее за ней */
+        /* Убираем все отступы и делаем фон прозрачным */
         html, body {
             margin: 0; 
             padding: 0; 
@@ -12,15 +12,13 @@
             height: 100vh; 
             font-family: sans-serif; 
             overflow: hidden;
-            border-radius: 24px; /* Вот тут мы скругляем углы */
         }
         
-        /* Виджет на весь экран */
+        /* Растягиваем виджет на весь экран */
         .widget {
             width: 100vw; 
             height: 100vh; 
             background: linear-gradient(135deg, #0B3B60 0%, #4B0082 100%);
-            border-radius: 24px; /* И тут тоже скругляем */
             padding: 12px; 
             box-sizing: border-box;
             display: flex; 
