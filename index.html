@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -114,7 +113,14 @@
         };
 
         function update() {
-            const now = new Date();
+            // ===== ТЕСТОВОЕ ВРЕМЯ (12:30, Пятница) =====
+            let now = new Date();
+            let diff = 5 - now.getDay(); 
+            now.setDate(now.getDate() + diff); 
+            now.setHours(12); 
+            now.setMinutes(30);
+            // ==========================================
+
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -138,9 +144,9 @@
             if (m < 800) {
                 status.innerText = "ДОБРОЕ УТРО";
                 subj.innerText = "Спи пока";
-                time.innerText = "В 12:15 первый";
+                time.innerText = "Уроки позже"; // Убрал "в 12:15", чтобы не путать
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Уроки позже</div>";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Всё будет</div>";
                 return;
             }
 
