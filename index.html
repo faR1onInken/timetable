@@ -54,20 +54,19 @@
 
     <script>
         const bells = {
-            "empty": { s: 1215, e: 1255 }, // Пусто -> 12:15
-            "0": { s: 1300, e: 1340 },     // 0 -> 13:00
-            "1": { s: 1400, e: 1440 },     // 1 -> 14:00
-            "2": { s: 1455, e: 1535 },     // 2 -> 14:55
-            "3": { s: 1545, e: 1625 },     // 3 -> 15:45
-            "4": { s: 1635, e: 1715 },     // 4 -> 16:35
-            "5": { s: 1720, e: 1800 },     // 5 -> 17:20
-            "6": { s: 1805, e: 1845 },     // 6 -> 18:05
-            "7": { s: 1850, e: 1930 }      // 7 -> 18:50
+            "empty": { s: 1215, e: 1255 }, 
+            "0": { s: 1300, e: 1340 },     
+            "1": { s: 1400, e: 1440 },     
+            "2": { s: 1455, e: 1535 },     
+            "3": { s: 1545, e: 1625 },     
+            "4": { s: 1635, e: 1715 },     
+            "5": { s: 1720, e: 1800 },     
+            "6": { s: 1805, e: 1845 },     
+            "7": { s: 1850, e: 1930 }      
         };
 
-        // Твое расписание 7 "А". В поле cab написано то, что стоит под предметом.
         const schedule = {
-            1: [ // Понедельник
+            1: [ // Пн
                 { mark: "empty", subj: "Разговор о важном", cab: "-" }, 
                 { mark: "1", subj: "Алгебра", cab: "М" }, 
                 { mark: "2", subj: "Физика", cab: "Ф" }, 
@@ -75,8 +74,8 @@
                 { mark: "4", subj: "Литература", cab: "В" }, 
                 { mark: "5", subj: "Матем. грам.", cab: "М" } 
             ],
-            2: [ // Вторник
-                { mark: "empty", subj: "Геометрия", cab: "ОБЖ" }, // О - это ОБЖ
+            2: [ // Вт
+                { mark: "empty", subj: "Геометрия", cab: "ОБЖ" }, 
                 { mark: "0", subj: "Статистика", cab: "М" }, 
                 { mark: "1", subj: "История", cab: "И" }, 
                 { mark: "2", subj: "ИЗО", cab: "И" }, 
@@ -84,7 +83,7 @@
                 { mark: "4", subj: "Музыка", cab: "Р" }, 
                 { mark: "5", subj: "Физика", cab: "Ф" } 
             ],
-            3: [ // Среда
+            3: [ // Ср
                 { mark: "empty", subj: "Ф-РА", cab: "С" }, 
                 { mark: "0", subj: "Английский", cab: "А" }, 
                 { mark: "1", subj: "Русский язык", cab: "В" }, 
@@ -93,16 +92,16 @@
                 { mark: "4", subj: "География", cab: "Г" }, 
                 { mark: "5", subj: "Литература", cab: "В" } 
             ],
-            4: [ // Четверг
+            4: [ // Чт
                 { mark: "0", subj: "Русский язык", cab: "В" }, 
-                { mark: "1", subj: "Геометрия", cab: "ОБЖ" }, // Тут тоже О
+                { mark: "1", subj: "Геометрия", cab: "ОБЖ" }, 
                 { mark: "2", subj: "История", cab: "И" }, 
                 { mark: "3", subj: "Биология", cab: "Б" }, 
                 { mark: "4", subj: "Английский", cab: "А" }, 
                 { mark: "5", subj: "Литература", cab: "В" }, 
                 { mark: "6", subj: "География", cab: "Г" } 
             ],
-            5: [ // Пятница
+            5: [ // Пт
                 { mark: "1", subj: "Алгебра", cab: "М" }, 
                 { mark: "2", subj: "Русский язык", cab: "В" }, 
                 { mark: "3", subj: "Труд", cab: "Б" }, 
@@ -114,7 +113,15 @@
         };
 
         function update() {
-            const now = new Date();
+            // ===== ТЕСТОВОЕ ВРЕМЯ =====
+            let now = new Date();
+            // Ставим пятницу (5) и время 12:30
+            let diff = 5 - now.getDay(); 
+            now.setDate(now.getDate() + diff); // Сдвигаем на пятницу
+            now.setHours(12); 
+            now.setMinutes(30);
+            // ===========================
+
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -169,7 +176,7 @@
                 status.innerText = "СЕЙЧАС ИДЁТ";
                 subj.innerText = today[curr].subj;
                 time.innerText = f(bells[today[curr].mark].s) + " - " + f(bells[today[curr].mark].e);
-                cab.innerText = today[curr].cab !== "-" ? "каб. " + today[curr].cab : "ОБЖ"; // Если ОБЖ, пишем просто ОБЖ
+                cab.innerText = today[curr].cab !== "-" ? "каб. " + today[curr].cab : "ОБЖ";
             } else if (nextI !== -1) {
                 status.innerText = "СКОРО УРОК";
                 subj.innerText = today[nextI].subj;
