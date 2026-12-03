@@ -1,11 +1,125 @@
 <!DOCTYPE html>
 <html>
-<head><title>Тест</title></head>
-<body style="background: black; color: white; padding: 50px; font-family: sans-serif;">
-    <h1>ПРИВЕТ! ЭТО ТЕКСТ!</h1>
-    <p>Если ты видишь эти буквы, значит GitHub работает.</p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { background: #121212; margin: 0; color: white; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        .widget { background: linear-gradient(135deg, #1a1a1a, #2a2a1a); border-radius: 20px; padding: 12px; width: 100%; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+        .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; }
+        .content { display: flex; gap: 8px; flex: 1; }
+        .left { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .right { background: rgba(42,42,26,0.8); border-radius: 12px; padding: 10px; flex: 1.2; }
+        .subj { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
+        .cab { font-size: 10px; color: #aaa; background: #333; padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
+        .next-item { font-size: 11px; border-bottom: 1px solid #444; padding-bottom: 4px; margin-bottom: 4px; }
+        .next-item:last-child { border-bottom: none; margin-bottom: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="widget">
+        <div class="status" id="status">ЗАГРУЗКА...</div>
+        <div class="content">
+            <div class="left">
+                <div class="subj" id="subj">-</div>
+                <div class="time" id="time">--:--</div>
+                <div class="cab" id="cab">-</div>
+            </div>
+            <div class="right">
+                <div style="font-size:10px; color:#aaa; margin-bottom:6px;">ДАЛЬШЕ</div>
+                <div id="next"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        document.write("<h2 style='color:yellow;'>СКРИПТ РАБОТАЕТ! Время: " + new Date().getHours() + ":" + new Date().getMinutes() + "</h2>");
+        const bells = [
+            { s: 1400, e: 1440 }, { s: 1455, e: 1535 }, { s: 1545, e: 1625 }, 
+            { s: 1635, e: 1715 }, { s: 1720, e: 1800 }, { s: 1805, e: 1845 }, { s: 1850, e: 1930 }
+        ];
+
+        const schedule = {
+            1: ["Геометрия", "Статистика", "История", "ИЗО", "Русский язык", "Музыка", "Физика"],
+            2: ["Ф-РА", "Английский", "Русский язык", "Алгебра", "История", "География", "Литература"],
+            3: ["Русский язык", "Геометрия", "История", "Биология", "Английский", "Литература", "География"],
+            4: ["Алгебра", "Русский язык", "Труд", "Труд", "Английский", "Информатика", "География"]
+        };
+        
+        const cabs = {
+            1: ["О", "М", "И", "И", "Р", "Р", "Ф"],
+            2: ["С", "А", "Г", "М", "И", "Г", "Р"],
+            3: ["М", "Р", "И", "Б", "А", "Р", "Г"],
+            4: ["М", "И", "Б", "Б", "А", "Инф", "Г"]
+        };
+
+        function update() {
+            const now = new Date();
+            const d = now.getDay();
+            const m = now.getHours() * 100 + now.getMinutes();
+            const status = document.getElementById('status');
+            const subj = document.getElementById('subj');
+            const time = document.getElementById('time');
+            const cab = document.getElementById('cab');
+            const nextBlock = document.getElementById('next');
+            
+            nextBlock.innerHTML = "";
+
+            if (d === 0 || d === 6) {
+                status.innerText = "ВЫХОДНОЙ";
+                subj.innerText = "Отдыхай";
+                time.innerText = "--:--";
+                cab.innerText = "Дома";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Нет уроков</div>";
+                return;
+            }
+
+            const sched = schedule[d];
+            const cabList = cabs[d];
+            let curr = -1;
+            let nextI = -1;
+
+            for (let i = 0; i < bells.length; i++) {
+                if (m >= bells[i].s && m < bells[i].e) {
+                    curr = i; nextI = i + 1; break;
+                } else if (m < bells[i].s) {
+                    nextI = i; break;
+                }
+            }
+
+            if (curr !== -1) {
+                status.innerText = "СЕЙЧАС ИДЁТ";
+                subj.innerText = sched[curr];
+                time.innerText = f(bells[curr].s) + " - " + f(bells[curr].e);
+                cab.innerText = "каб. " + cabList[curr];
+            } else if (nextI !== -1) {
+                status.innerText = "СКОРО УРОК";
+                subj.innerText = sched[nextI];
+                time.innerText = f(bells[nextI].s);
+                cab.innerText = "каб. " + cabList[nextI];
+            } else {
+                status.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
+                subj.innerText = "Отдыхай";
+                time.innerText = "--:--";
+                cab.innerText = "Дома";
+                return;
+            }
+
+            let count = 0;
+            for (let j = nextI; j < bells.length; j++) {
+                if (sched[j] && count < 3) {
+                    nextBlock.innerHTML += "<div class='next-item'>" + sched[j] + "<br><span style='color:#aaa;font-size:10px;'>" + f(bells[j].s) + " • " + cabList[j] + "</span></div>";
+                    count++;
+                }
+            }
+            if (count === 0) nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Больше нет</div>";
+        }
+
+        function f(v) { let s = v.toString(); return s.substring(0, 2) + ":" + s.substring(2); }
+
+        update();
+        setInterval(update, 60000);
     </script>
 </body>
 </html>
