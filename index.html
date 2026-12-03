@@ -1,0 +1,69 @@
+<div class="next-subject">Информатика</div>
+                    <div class="next-time">12:25 • каб. 28</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипт, который считает время -->
+    <script>
+        // ВСТАВЬ СЮДА СВОИ УРОКИ (время в формате ЧЧММ, например 10:05 = 1005)
+        const schedule = [
+            { start: 830, end: 915, name: "География", cab: "39" },
+            { start: 925, end: 1010, name: "Математика", cab: "12" },
+            { start: 1025, end: 1110, name: "Информатика", cab: "28" }
+        ];
+
+        function updateWidget() {
+            const now = new Date();
+            const currentMins = now.getHours() * 100 + now.getMinutes(); // Например 1045
+            
+            const statusEl = document.getElementById('status-text');
+            const subjEl = document.getElementById('current-subject');
+            const timeEl = document.getElementById('current-time');
+            const cabEl = document.getElementById('current-cab');
+
+            let activeLesson = null;
+            let nextLesson = null;
+
+            for (let i = 0; i < schedule.length; i++) {
+                const les = schedule[i];
+                if (currentMins >= les.start && currentMins < les.end) {
+                    activeLesson = les;
+                    nextLesson = schedule[i + 1] || null;
+                    break;
+                } else if (currentMins < les.start) {
+                    nextLesson = les;
+                    break;
+                }
+            }
+
+            if (activeLesson) {
+                statusEl.innerText = "СЕЙЧАС ИДЁТ";
+                subjEl.innerText = activeLesson.name;
+                timeEl.innerText = formatTime(activeLesson.start) + " - " + formatTime(activeLesson.end);
+                cabEl.innerText = "каб. " + activeLesson.cab;
+            } else if (nextLesson) {
+                statusEl.innerText = "СКОРО УРОК";
+                subjEl.innerText = nextLesson.name;
+                timeEl.innerText = formatTime(nextLesson.start);
+                cabEl.innerText = "каб. " + nextLesson.cab;
+            } else {
+                statusEl.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
+                subjEl.innerText = "Отдыхай!";
+                timeEl.innerText = "--:--";
+                cabEl.innerText = "Дома";
+            }
+        }
+
+        function formatTime(val) {
+            let s = val.toString();
+            return s.slice(0, s.length-2) + ":" + s.slice(s.length-2);
+        }
+
+        // Запуск обновления каждую минуту
+        updateWidget();
+        setInterval(updateWidget, 60000);
+    </script>
+</body>
+</html>
