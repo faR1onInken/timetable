@@ -14,6 +14,7 @@
             background: linear-gradient(135deg, #1a1a1a, #2a2a1a);
             border-radius: 20px; padding: 12px; box-sizing: border-box;
             display: flex; flex-direction: column; border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
         .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
         .content { display: flex; gap: 10px; flex: 1; }
@@ -52,23 +53,65 @@
     </div>
 
     <script>
-        const bells = [
-            { s: 1400, e: 1440 }, { s: 1455, e: 1535 }, { s: 1545, e: 1625 }, 
-            { s: 1635, e: 1715 }, { s: 1720, e: 1800 }, { s: 1805, e: 1845 }, { s: 1850, e: 1930 }
-        ];
-
-        const schedule = {
-            1: ["Геометрия", "Статистика", "История", "ИЗО", "Русский язык", "Музыка", "Физика"],
-            2: ["Ф-РА", "Английский", "Русский язык", "Алгебра", "История", "География", "Литература"],
-            3: ["Русский язык", "Геометрия", "История", "Биология", "Английский", "Литература", "География"],
-            4: ["Алгебра", "Русский язык", "Труд", "Труд", "Английский", "Информатика", "География"]
+        // ТВОЯ СИСТЕМА ЗВОНКОВ
+        const bells = {
+            "empty": { s: 1215, e: 1255 }, // Пусто -> 12:15
+            "0": { s: 1300, e: 1340 },     // 0 -> 13:00
+            "1": { s: 1400, e: 1440 },     // 1 -> 14:00
+            "2": { s: 1455, e: 1535 },     // 2 -> 14:55
+            "3": { s: 1545, e: 1625 },     // 3 -> 15:45
+            "4": { s: 1635, e: 1715 },     // 4 -> 16:35
+            "5": { s: 1720, e: 1800 },     // 5 -> 17:20
+            "6": { s: 1805, e: 1845 },     // 6 -> 18:05
+            "7": { s: 1850, e: 1930 }      // 7 -> 18:50
         };
-        
-        const cabs = {
-            1: ["О", "М", "И", "И", "Р", "Р", "Ф"],
-            2: ["С", "А", "Г", "М", "И", "Г", "Р"],
-            3: ["М", "Р", "И", "Б", "А", "Р", "Г"],
-            4: ["М", "И", "Б", "Б", "А", "Инф", "Г"]
+
+        // ТВОЕ РАСПИСАНИЕ (7 "А")
+        const schedule = {
+            1: [ // Понедельник
+                { mark: "empty", subj: "Разговор о важном", cab: "-" }, 
+                { mark: "1", subj: "Алгебра", cab: "М" }, 
+                { mark: "2", subj: "Физика", cab: "Ф" }, 
+                { mark: "3", subj: "Биология", cab: "Б" }, 
+                { mark: "4", subj: "Литература", cab: "И" }, 
+                { mark: "5", subj: "Матем. грам.", cab: "М" } 
+            ],
+            2: [ // Вторник
+                { mark: "empty", subj: "Геометрия", cab: "О" }, 
+                { mark: "0", subj: "Статистика", cab: "М" }, 
+                { mark: "1", subj: "История", cab: "И" }, 
+                { mark: "2", subj: "ИЗО", cab: "И" }, 
+                { mark: "3", subj: "Русский язык", cab: "Р" }, 
+                { mark: "4", subj: "Музыка", cab: "Р" }, 
+                { mark: "5", subj: "Физика", cab: "Ф" } 
+            ],
+            3: [ // Среда
+                { mark: "empty", subj: "Ф-РА", cab: "С" }, 
+                { mark: "0", subj: "Английский", cab: "А" }, 
+                { mark: "1", subj: "Русский язык", cab: "Г" }, 
+                { mark: "2", subj: "Алгебра", cab: "М" }, 
+                { mark: "3", subj: "История", cab: "И" }, 
+                { mark: "4", subj: "География", cab: "Г" }, 
+                { mark: "5", subj: "Литература", cab: "Р" } 
+            ],
+            4: [ // Четверг
+                { mark: "0", subj: "Русский язык", cab: "М" }, 
+                { mark: "1", subj: "Геометрия", cab: "Р" }, 
+                { mark: "2", subj: "История", cab: "И" }, 
+                { mark: "3", subj: "Биология", cab: "Б" }, 
+                { mark: "4", subj: "Английский", cab: "А" }, 
+                { mark: "5", subj: "Литература", cab: "Р" }, 
+                { mark: "6", subj: "География", cab: "Г" } 
+            ],
+            5: [ // Пятница
+                { mark: "1", subj: "Алгебра", cab: "М" }, 
+                { mark: "2", subj: "Русский язык", cab: "И" }, 
+                { mark: "3", subj: "Труд", cab: "Б" }, 
+                { mark: "4", subj: "Труд", cab: "Б" }, 
+                { mark: "5", subj: "Английский", cab: "А" }, 
+                { mark: "6", subj: "Информатика", cab: "Инф" }, 
+                { mark: "7", subj: "География", cab: "Г" } 
+            ]
         };
 
         function update() {
@@ -93,39 +136,46 @@
                 return;
             }
 
-            // ПРОВЕРКА НА НОЧЬ (с 00:00 до 06:00)
             if (m < 600) {
                 status.innerText = "ДОБРОЕ УТРО";
                 subj.innerText = "Спи пока";
-                time.innerText = "1 урок в 14:00";
+                time.innerText = "Уроки позже";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Уроки начнутся в 14:00</div>";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Всё будет</div>";
                 return;
             }
 
-            const sched = schedule[d];
-            const cabList = cabs[d];
+            const today = schedule[d];
+            if (!today) {
+                 status.innerText = "НЕТ РАСПИСАНИЯ";
+                 return;
+            }
+
             let curr = -1;
             let nextI = -1;
 
-            for (let i = 0; i < bells.length; i++) {
-                if (m >= bells[i].s && m < bells[i].e) {
-                    curr = i; nextI = i + 1; break;
-                } else if (m < bells[i].s) {
-                    nextI = i; break;
+            for (let i = 0; i < today.length; i++) {
+                const lessonBell = bells[today[i].mark];
+                if (m >= lessonBell.s && m < lessonBell.e) {
+                    curr = i; 
+                    nextI = i + 1; 
+                    break;
+                } else if (m < lessonBell.s) {
+                    nextI = i; 
+                    break;
                 }
             }
 
             if (curr !== -1) {
                 status.innerText = "СЕЙЧАС ИДЁТ";
-                subj.innerText = sched[curr];
-                time.innerText = f(bells[curr].s) + " - " + f(bells[curr].e);
-                cab.innerText = "каб. " + cabList[curr];
+                subj.innerText = today[curr].subj;
+                time.innerText = f(bells[today[curr].mark].s) + " - " + f(bells[today[curr].mark].e);
+                cab.innerText = "каб. " + today[curr].cab;
             } else if (nextI !== -1) {
                 status.innerText = "СКОРО УРОК";
-                subj.innerText = sched[nextI];
-                time.innerText = f(bells[nextI].s);
-                cab.innerText = "каб. " + cabList[nextI];
+                subj.innerText = today[nextI].subj;
+                time.innerText = f(bells[today[nextI].mark].s);
+                cab.innerText = "каб. " + today[nextI].cab;
             } else {
                 status.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
                 subj.innerText = "Отдыхай";
@@ -135,9 +185,9 @@
             }
 
             let count = 0;
-            for (let j = nextI; j < bells.length; j++) {
-                if (sched[j] && count < 3) {
-                    nextBlock.innerHTML += "<div class='next-item'>" + sched[j] + "<div class='next-time'>" + f(bells[j].s) + " • каб. " + cabList[j] + "</div></div>";
+            for (let j = nextI; j < today.length; j++) {
+                if (today[j] && count < 3) {
+                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • каб. " + today[j].cab + "</div></div>";
                     count++;
                 }
             }
