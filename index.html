@@ -1,148 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Расписание</title>
-    <style>
-        body { background-color: #121212; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .box { background: #1a1a1a; padding: 20px; border-radius: 20px; width: 300px; border: 1px solid #333; }
-        .status { color: #aaa; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-        .content { display: flex; gap: 10px; }
-        .left { background: #222; padding: 10px; border-radius: 10px; flex: 1; }
-        .right { background: #2a2a1a; padding: 10px; border-radius: 10px; flex: 1.2; }
-        .title { font-size: 14px; margin-bottom: 5px; }
-        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 5px; }
-        .cab { font-size: 10px; color: #aaa; background: #333; padding: 2px 5px; border-radius: 5px; display: inline-block; }
-        .next-title { font-size: 10px; color: #aaa; font-weight: bold; margin-bottom: 5px; }
-        .next-item { font-size: 12px; margin-bottom: 5px; border-bottom: 1px solid #444; padding-bottom: 5px; }
-    </style>
+    <title>Проверка</title>
 </head>
-<body>
-
-    <div class="box">
-        <div class="status" id="status">ЗАГРУЗКА...</div>
-        <div class="content">
-            <div class="left">
-                <div class="title" id="subj">-</div>
-                <div class="time" id="time">-</div>
-                <div class="cab" id="cab">-</div>
-            </div>
-            <div class="right">
-                <div class="next-title">ДАЛЬШЕ</div>
-                <div id="next-list">-</div>
-            </div>
-        </div>
-    </div>
+<body style="background: black; color: white; font-family: sans-serif; padding: 50px; text-align: center;">
+    <h1 style="color: #e0e0a0;">СКРИПТ РАБОТАЕТ!</h1>
+    <h2 id="test-time">Ждем время...</h2>
 
     <script>
-        // Расписание звонков (2 смена)
-        const bells = [
-            { start: 1400, end: 1440 }, // 1
-            { start: 1455, end: 1535 }, // 2
-            { start: 1545, end: 1625 }, // 3
-            { start: 1635, end: 1715 }, // 4
-            { start: 1720, end: 1800 }, // 5
-            { start: 1805, end: 1845 }, // 6
-            { start: 1850, end: 1930 }  // 7
-        ];
-
-        // Расписание 7 "А"
-        const schedule = {
-            1: ["Геометрия", "Статистика", "История", "ИЗО", "Русский язык", "Музыка", "Физика"], // Вторник
-            2: ["Ф-РА", "Английский", "Русский язык", "Алгебра", "История", "География", "Литература"], // Среда
-            3: ["Русский язык", "Геометрия", "История", "Биология", "Английский", "Литература", "География"], // Четверг
-            4: ["Алгебра", "Русский язык", "Труд", "Труд", "Английский", "Информатика", "География"] // Пятница
-        };
-        // Кабинеты (в том же порядке)
-        const cabs = {
-            1: ["О", "М", "И", "И", "Р", "Р", "Ф"],
-            2: ["С", "А", "Г", "М", "И", "Г", "Р"],
-            3: ["М", "Р", "И", "Б", "А", "Р", "Г"],
-            4: ["М", "И", "Б", "Б", "А", "Инф", "Г"]
-        };
-
-        function update() {
-            try {
-                const now = new Date();
-                const day = now.getDay(); // 1 - Пн, 2 - Вт и т.д.
-                const currentMins = now.getHours() * 100 + now.getMinutes();
-
-                const statusEl = document.getElementById('status');
-                const subjEl = document.getElementById('subj');
-                const timeEl = document.getElementById('time');
-                const cabEl = document.getElementById('cab');
-                const nextEl = document.getElementById('next-list');
-
-                // Проверка на выходные
-                if (day === 0 || day === 6) {
-                    statusEl.innerText = "ВЫХОДНОЙ";
-                    subjEl.innerText = "Отдыхай";
-                    timeEl.innerText = "--:--";
-                    cabEl.innerText = "Дома";
-                    nextEl.innerHTML = "Нет уроков";
-                    return;
-                }
-
-                let activeIdx = -1;
-                let nextIdx = -1;
-22:51
-// Ищем текущий урок
-                for (let i = 0; i < bells.length; i++) {
-                    if (currentMins >= bells[i].start && currentMins < bells[i].end) {
-                        activeIdx = i;
-                        nextIdx = i + 1;
-                        break;
-                    } else if (currentMins < bells[i].start) {
-                        nextIdx = i;
-                        break;
-                    }
-                }
-
-                if (activeIdx !== -1) {
-                    statusEl.innerText = "СЕЙЧАС ИДЁТ";
-                    subjEl.innerText = schedule[day][activeIdx] || "-";
-                    timeEl.innerText = format(bells[activeIdx].start) + " - " + format(bells[activeIdx].end);
-                    cabEl.innerText = "каб. " + (cabs[day][activeIdx] || "-");
-                } else if (nextIdx !== -1) {
-                    statusEl.innerText = "СКОРО УРОК";
-                    subjEl.innerText = schedule[day][nextIdx] || "-";
-                    timeEl.innerText = format(bells[nextIdx].start);
-                    cabEl.innerText = "каб. " + (cabs[day][nextIdx] || "-");
-                } else {
-                    statusEl.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
-                    subjEl.innerText = "Отдыхай";
-                    timeEl.innerText = "--:--";
-                    cabEl.innerText = "Дома";
-                    nextEl.innerHTML = "Нет уроков";
-                    return;
-                }
-
-                // Заполняем правый блок
-                nextEl.innerHTML = "";
-                let count = 0;
-                for (let j = nextIdx; j < bells.length; j++) {
-                    if (schedule[day][j] && count < 2) {
-                        nextEl.innerHTML += '<div class="next-item">' + schedule[day][j] + '<br><span style="color:#aaa;font-size:10px;">' + format(bells[j].start) + '</span></div>';
-                        count++;
-                    }
-                }
-                if (count === 0) nextEl.innerHTML = "Больше нет";
-
-            } catch (e) {
-                document.getElementById('status').innerText = "ОШИБКА!";
-                console.log(e);
-            }
-        }
-
-        function format(val) {
-            let s = val.toString();
-            return s.substring(0, 2) + ":" + s.substring(2);
-        }
-
-        update();
-        setInterval(update, 60000); // Обновлять каждую минуту
+        const now = new Date();
+        document.getElementById('test-time').innerText = "Твое время: " + now.getHours() + ":" + now.getMinutes();
     </script>
 </body>
 </html>
