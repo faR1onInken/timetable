@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -71,7 +72,7 @@
                 { mark: "1", subj: "Алгебра", cab: "М" }, 
                 { mark: "2", subj: "Физика", cab: "Ф" }, 
                 { mark: "3", subj: "Биология", cab: "Б" }, 
-                { mark: "4", subj: "Литература", cab: "В" }, 
+                { mark: "4", subj: "Литература", cab: "И" }, 
                 { mark: "5", subj: "Матем. грам.", cab: "М" } 
             ],
             2: [ // Вт
@@ -79,31 +80,31 @@
                 { mark: "0", subj: "Статистика", cab: "М" }, 
                 { mark: "1", subj: "История", cab: "И" }, 
                 { mark: "2", subj: "ИЗО", cab: "И" }, 
-                { mark: "3", subj: "Русский язык", cab: "В" }, 
+                { mark: "3", subj: "Русский язык", cab: "И" }, 
                 { mark: "4", subj: "Музыка", cab: "Р" }, 
                 { mark: "5", subj: "Физика", cab: "Ф" } 
             ],
             3: [ // Ср
                 { mark: "empty", subj: "Ф-РА", cab: "С" }, 
                 { mark: "0", subj: "Английский", cab: "А" }, 
-                { mark: "1", subj: "Русский язык", cab: "В" }, 
+                { mark: "1", subj: "Русский язык", cab: "И" }, 
                 { mark: "2", subj: "Алгебра", cab: "М" }, 
                 { mark: "3", subj: "История", cab: "И" }, 
                 { mark: "4", subj: "География", cab: "Г" }, 
-                { mark: "5", subj: "Литература", cab: "В" } 
+                { mark: "5", subj: "Литература", cab: "И" } 
             ],
             4: [ // Чт
-                { mark: "0", subj: "Русский язык", cab: "В" }, 
+                { mark: "0", subj: "Русский язык", cab: "И" }, 
                 { mark: "1", subj: "Геометрия", cab: "ОБЖ" }, 
                 { mark: "2", subj: "История", cab: "И" }, 
                 { mark: "3", subj: "Биология", cab: "Б" }, 
                 { mark: "4", subj: "Английский", cab: "А" }, 
-                { mark: "5", subj: "Литература", cab: "В" }, 
+                { mark: "5", subj: "Литература", cab: "И" }, 
                 { mark: "6", subj: "География", cab: "Г" } 
             ],
             5: [ // Пт
                 { mark: "1", subj: "Алгебра", cab: "М" }, 
-                { mark: "2", subj: "Русский язык", cab: "В" }, 
+                { mark: "2", subj: "Русский язык", cab: "И" }, 
                 { mark: "3", subj: "Труд", cab: "Б" }, 
                 { mark: "4", subj: "Труд", cab: "Б" }, 
                 { mark: "5", subj: "Английский", cab: "А" }, 
@@ -113,15 +114,7 @@
         };
 
         function update() {
-            // ===== ТЕСТОВОЕ ВРЕМЯ =====
-            let now = new Date();
-            // Ставим пятницу (5) и время 12:30
-            let diff = 5 - now.getDay(); 
-            now.setDate(now.getDate() + diff); // Сдвигаем на пятницу
-            now.setHours(12); 
-            now.setMinutes(30);
-            // ===========================
-
+            const now = new Date();
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -142,12 +135,12 @@
                 return;
             }
 
-            if (m < 600) {
+            if (m < 800) {
                 status.innerText = "ДОБРОЕ УТРО";
                 subj.innerText = "Спи пока";
-                time.innerText = "Уроки позже";
+                time.innerText = "В 12:15 первый";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Всё будет</div>";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Уроки позже</div>";
                 return;
             }
 
