@@ -16,23 +16,33 @@
             display: flex; flex-direction: column; border: 1px solid #333;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-        .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
-        .content { display: flex; gap: 10px; flex: 1; }
+        .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .content { display: flex; gap: 8px; flex: 1; }
+        
         .left { 
             background: rgba(255,255,255,0.05); border-radius: 14px; 
             padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; 
         }
         .right { 
             background: rgba(42,42,26,0.8); border-radius: 14px; 
-            padding: 10px; flex: 1.2; display: flex; flex-direction: column;
+            padding: 8px; flex: 1.2; display: flex; flex-direction: column;
         }
-        .subj { font-size: 15px; font-weight: bold; margin-bottom: 6px; color: white; }
-        .time { color: #e0e0a0; font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+        
+        .subj { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: white; }
+        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
         .cab { font-size: 10px; color: #aaa; background: #333; padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
-        .next-title { font-size: 10px; color: #aaa; margin-bottom: 8px; font-weight: bold; }
-        .next-item { font-size: 12px; border-bottom: 1px solid #444; padding-bottom: 6px; margin-bottom: 6px; color: white; }
+        
+        .next-title { font-size: 10px; color: #aaa; margin-bottom: 6px; font-weight: bold; }
+        .next-item { 
+            font-size: 11px; 
+            border-bottom: 1px solid #444; 
+            padding-bottom: 4px; 
+            margin-bottom: 4px; 
+            color: white; 
+            line-height: 1.2;
+        }
         .next-item:last-child { border-bottom: none; margin-bottom: 0; }
-        .next-time { color: #aaa; font-size: 10px; }
+        .next-time { color: #aaa; font-size: 9px; }
     </style>
 </head>
 <body>
@@ -65,43 +75,42 @@
             "7": { s: 1850, e: 1930 }      
         };
 
-        // Твое расписание с исправленными буквами
         const schedule = {
-            1: [ // Понедельник
-                { mark: "empty", subj: "Разговор о важном", cab: "Р" }, // В таблице пусто, значит 12:15
+            1: [
+                { mark: "empty", subj: "Разговор о важном", cab: "Р" },
                 { mark: "2", subj: "Алгебра", cab: "М" }, 
                 { mark: "3", subj: "Физика", cab: "Ф" }, 
                 { mark: "4", subj: "Биология", cab: "Б" }, 
                 { mark: "5", subj: "Литература", cab: "И" }, 
                 { mark: "6", subj: "Мат. грам.", cab: "М" } 
             ],
-            2: [ // Вторник
+            2: [
                 { mark: "empty", subj: "Геометрия", cab: "ОБЖ" }, 
                 { mark: "0", subj: "Статистика", cab: "М" }, 
                 { mark: "1", subj: "История", cab: "И" }, 
                 { mark: "2", subj: "ИЗО", cab: "И" }, 
-                { mark: "3", subj: "Русский язык", cab: "Р" }, // Буква р
+                { mark: "3", subj: "Русский язык", cab: "Р" }, 
                 { mark: "4", subj: "Музыка", cab: "Р" }, 
                 { mark: "5", subj: "Физика", cab: "Ф" } 
             ],
-            3: [ // Среда
+            3: [
                 { mark: "empty", subj: "Ф-РА", cab: "С" }, 
                 { mark: "0", subj: "Английский", cab: "А" }, 
-                { mark: "1", subj: "Русский язык", cab: "Г" }, // Буква г
+                { mark: "1", subj: "Русский язык", cab: "Г" }, 
                 { mark: "2", subj: "Алгебра", cab: "М" }, 
                 { mark: "3", subj: "История", cab: "И" }, 
                 { mark: "4", subj: "География", cab: "Г" }, 
-                { mark: "5", subj: "Литература", cab: "Р" } // Буква р
+                { mark: "5", subj: "Литература", cab: "Р" } 
             ],
-            4: [ // Четверг
-                { mark: "0", subj: "Русский язык", cab: "М" }, // Буква м
-                { mark: "1", subj: "Разг. о важн.", cab: "Р" }, // Буква р
-                { mark: "2", subj: "Геометрия", cab: "М" }, // Буква м
+            4: [
+                { mark: "0", subj: "Русский язык", cab: "М" }, 
+                { mark: "1", subj: "Разг. о важн.", cab: "Р" }, 
+                { mark: "2", subj: "Геометрия", cab: "М" }, 
                 { mark: "3", subj: "История", cab: "И" },
                 { mark: "4", subj: "Биология", cab: "Б" },
                 { mark: "5", subj: "Английский", cab: "М" }
             ],
-            5: [ // Пятница
+            5: [
                 { mark: "0", subj: "Алгебра", cab: "М" }, 
                 { mark: "1", subj: "Русский язык", cab: "И" }, 
                 { mark: "2", subj: "Труд", cab: "Б" }, 
@@ -113,7 +122,14 @@
         };
 
         function update() {
-            const now = new Date(); // Реальное время
+            // ===== ТЕСТОВОЕ ВРЕМЯ (Пятница, 12:30) =====
+            let now = new Date();
+            let diff = 5 - now.getDay(); 
+            now.setDate(now.getDate() + diff); 
+            now.setHours(12); 
+            now.setMinutes(30);
+            // ==========================================
+
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -130,7 +146,7 @@
                 subj.innerText = "Отдыхай";
                 time.innerText = "--:--";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Нет уроков</div>";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Нет уроков</div>";
                 return;
             }
 
@@ -139,7 +155,7 @@
                 subj.innerText = "Спи пока";
                 time.innerText = "Уроки позже";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Всё будет</div>";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Всё будет</div>";
                 return;
             }
 
@@ -182,14 +198,15 @@
                 return;
             }
 
+            // Выводим все оставшиеся уроки
             let count = 0;
             for (let j = nextI; j < today.length; j++) {
-                if (today[j] && count < 3) {
-                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • " + (today[j].cab !== "-" ? "каб. " + today[j].cab : "ОБЖ") + "</div></div>";
+                if (today[j]) {
+                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • " + (today[j].cab !== "-" ? today[j].cab : "ОБЖ") + "</div></div>";
                     count++;
                 }
             }
-            if (count === 0) nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Больше нет</div>";
+            if (count === 0) nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Больше нет</div>";
         }
 
         function f(v) { let s = v.toString().padStart(4, '0'); return s.substring(0, 2) + ":" + s.substring(2); }
