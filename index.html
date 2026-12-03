@@ -53,7 +53,6 @@
     </div>
 
     <script>
-        // ТВОЯ СИСТЕМА ЗВОНКОВ
         const bells = {
             "empty": { s: 1215, e: 1255 }, // Пусто -> 12:15
             "0": { s: 1300, e: 1340 },     // 0 -> 13:00
@@ -66,46 +65,46 @@
             "7": { s: 1850, e: 1930 }      // 7 -> 18:50
         };
 
-        // ТВОЕ РАСПИСАНИЕ (7 "А")
+        // Твое расписание 7 "А". В поле cab написано то, что стоит под предметом.
         const schedule = {
             1: [ // Понедельник
                 { mark: "empty", subj: "Разговор о важном", cab: "-" }, 
                 { mark: "1", subj: "Алгебра", cab: "М" }, 
                 { mark: "2", subj: "Физика", cab: "Ф" }, 
                 { mark: "3", subj: "Биология", cab: "Б" }, 
-                { mark: "4", subj: "Литература", cab: "И" }, 
+                { mark: "4", subj: "Литература", cab: "В" }, 
                 { mark: "5", subj: "Матем. грам.", cab: "М" } 
             ],
             2: [ // Вторник
-                { mark: "empty", subj: "Геометрия", cab: "О" }, 
+                { mark: "empty", subj: "Геометрия", cab: "ОБЖ" }, // О - это ОБЖ
                 { mark: "0", subj: "Статистика", cab: "М" }, 
                 { mark: "1", subj: "История", cab: "И" }, 
                 { mark: "2", subj: "ИЗО", cab: "И" }, 
-                { mark: "3", subj: "Русский язык", cab: "Р" }, 
+                { mark: "3", subj: "Русский язык", cab: "В" }, 
                 { mark: "4", subj: "Музыка", cab: "Р" }, 
                 { mark: "5", subj: "Физика", cab: "Ф" } 
             ],
             3: [ // Среда
                 { mark: "empty", subj: "Ф-РА", cab: "С" }, 
                 { mark: "0", subj: "Английский", cab: "А" }, 
-                { mark: "1", subj: "Русский язык", cab: "Г" }, 
+                { mark: "1", subj: "Русский язык", cab: "В" }, 
                 { mark: "2", subj: "Алгебра", cab: "М" }, 
                 { mark: "3", subj: "История", cab: "И" }, 
                 { mark: "4", subj: "География", cab: "Г" }, 
-                { mark: "5", subj: "Литература", cab: "Р" } 
+                { mark: "5", subj: "Литература", cab: "В" } 
             ],
             4: [ // Четверг
-                { mark: "0", subj: "Русский язык", cab: "М" }, 
-                { mark: "1", subj: "Геометрия", cab: "Р" }, 
+                { mark: "0", subj: "Русский язык", cab: "В" }, 
+                { mark: "1", subj: "Геометрия", cab: "ОБЖ" }, // Тут тоже О
                 { mark: "2", subj: "История", cab: "И" }, 
                 { mark: "3", subj: "Биология", cab: "Б" }, 
                 { mark: "4", subj: "Английский", cab: "А" }, 
-                { mark: "5", subj: "Литература", cab: "Р" }, 
+                { mark: "5", subj: "Литература", cab: "В" }, 
                 { mark: "6", subj: "География", cab: "Г" } 
             ],
             5: [ // Пятница
                 { mark: "1", subj: "Алгебра", cab: "М" }, 
-                { mark: "2", subj: "Русский язык", cab: "И" }, 
+                { mark: "2", subj: "Русский язык", cab: "В" }, 
                 { mark: "3", subj: "Труд", cab: "Б" }, 
                 { mark: "4", subj: "Труд", cab: "Б" }, 
                 { mark: "5", subj: "Английский", cab: "А" }, 
@@ -170,12 +169,12 @@
                 status.innerText = "СЕЙЧАС ИДЁТ";
                 subj.innerText = today[curr].subj;
                 time.innerText = f(bells[today[curr].mark].s) + " - " + f(bells[today[curr].mark].e);
-                cab.innerText = "каб. " + today[curr].cab;
+                cab.innerText = today[curr].cab !== "-" ? "каб. " + today[curr].cab : "ОБЖ"; // Если ОБЖ, пишем просто ОБЖ
             } else if (nextI !== -1) {
                 status.innerText = "СКОРО УРОК";
                 subj.innerText = today[nextI].subj;
                 time.innerText = f(bells[today[nextI].mark].s);
-                cab.innerText = "каб. " + today[nextI].cab;
+                cab.innerText = today[nextI].cab !== "-" ? "каб. " + today[nextI].cab : "ОБЖ";
             } else {
                 status.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
                 subj.innerText = "Отдыхай";
@@ -187,7 +186,7 @@
             let count = 0;
             for (let j = nextI; j < today.length; j++) {
                 if (today[j] && count < 3) {
-                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • каб. " + today[j].cab + "</div></div>";
+                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • " + (today[j].cab !== "-" ? "каб. " + today[j].cab : "ОБЖ") + "</div></div>";
                     count++;
                 }
             }
