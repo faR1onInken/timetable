@@ -11,38 +11,41 @@
         }
         .widget {
             width: 340px; height: 500px;
-            background: linear-gradient(135deg, #1a1a1a, #2a2a1a);
+            /* ТУТ НОВЫЙ ГРАДИЕНТ: слева синий, справа фиолетовый */
+            background: linear-gradient(135deg, #0B3B60 0%, #4B0082 100%);
             border-radius: 20px; padding: 12px; box-sizing: border-box;
             display: flex; flex-direction: column; border: 1px solid #333;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-        .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .status { font-size: 11px; color: #ccc; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
         .content { display: flex; gap: 8px; flex: 1; }
         
         .left { 
-            background: rgba(255,255,255,0.05); border-radius: 14px; 
+            background: rgba(255,255,255,0.1); border-radius: 14px; 
             padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; 
+            backdrop-filter: blur(5px); /* Легкое размытие для красоты */
         }
         .right { 
-            background: rgba(42,42,26,0.8); border-radius: 14px; 
+            background: rgba(255,255,255,0.05); border-radius: 14px; 
             padding: 8px; flex: 1.2; display: flex; flex-direction: column;
+            backdrop-filter: blur(5px);
         }
         
         .subj { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: white; }
         .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-        .cab { font-size: 10px; color: #aaa; background: #333; padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
+        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
         
-        .next-title { font-size: 10px; color: #aaa; margin-bottom: 6px; font-weight: bold; }
+        .next-title { font-size: 10px; color: #ccc; margin-bottom: 6px; font-weight: bold; }
         .next-item { 
             font-size: 11px; 
-            border-bottom: 1px solid #444; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
             padding-bottom: 4px; 
             margin-bottom: 4px; 
             color: white; 
             line-height: 1.2;
         }
         .next-item:last-child { border-bottom: none; margin-bottom: 0; }
-        .next-time { color: #aaa; font-size: 9px; }
+        .next-time { color: #ccc; font-size: 9px; }
     </style>
 </head>
 <body>
@@ -122,14 +125,7 @@
         };
 
         function update() {
-            // ===== ТЕСТОВОЕ ВРЕМЯ (Пятница, 12:30) =====
-            let now = new Date();
-            let diff = 5 - now.getDay(); 
-            now.setDate(now.getDate() + diff); 
-            now.setHours(12); 
-            now.setMinutes(30);
-            // ==========================================
-
+            const now = new Date(); // Реальное время
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -146,7 +142,7 @@
                 subj.innerText = "Отдыхай";
                 time.innerText = "--:--";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Нет уроков</div>";
+                nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Нет уроков</div>";
                 return;
             }
 
@@ -155,7 +151,7 @@
                 subj.innerText = "Спи пока";
                 time.innerText = "Уроки позже";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Всё будет</div>";
+                nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Всё будет</div>";
                 return;
             }
 
@@ -198,7 +194,6 @@
                 return;
             }
 
-            // Выводим все оставшиеся уроки
             let count = 0;
             for (let j = nextI; j < today.length; j++) {
                 if (today[j]) {
@@ -206,7 +201,7 @@
                     count++;
                 }
             }
-            if (count === 0) nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Больше нет</div>";
+            if (count === 0) nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Больше нет</div>";
         }
 
         function f(v) { let s = v.toString().padStart(4, '0'); return s.substring(0, 2) + ":" + s.substring(2); }
