@@ -4,282 +4,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Виджет Расписания</title>
+    <title>Расписание</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-        body {
-            background-color: #121212;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            color: #fff;
-            overflow: hidden; 
-        }
-        .widget-box {
-            width: 100%;
-            height: 100%; 
-            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a1a 100%);
-            border-radius: 24px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 1px solid #333;
-        }
-        .header {
-            font-size: 12px;
-            color: #aaaaaa;
-            font-weight: bold;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-        }
-        .main-content {
-            display: flex;
-            gap: 12px;
-            flex: 1;
-        }
-        .left-block {
-            flex: 1;
-            background-color: rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .subject-title {
-            font-size: 14px;
-            color: #fff;
-            margin-bottom: 4px;
-        }
-        .time-display {
-            font-size: 20px;
-            font-weight: bold;
-            color: #e0e0a0;
-            margin-bottom: 8px;
-        }
-        .cabinet {
-            font-size: 10px;
-            color: #aaa;
-            background: rgba(255,255,255,0.1);
-            padding: 2px 6px;
-            border-radius: 8px;
-            display: inline-block;
-            align-self: flex-start;
-        }
-        .right-block {
-            flex: 1.2;
-            background-color: rgba(42, 42, 26, 0.8);
-            border-radius: 16px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-        }
-        .right-header {
-            font-size: 10px;
-            color: #aaaaaa;
-            font-weight: bold;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-        }
-        .next-item {
-            margin-bottom: 8px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 6px;
-        }
-        .next-item:last-child {
-            border-bottom: none;
-        }
-        .next-subject {
-            font-size: 13px;
-            font-weight: 500;
-        }
-        .next-time {
-            font-size: 10px;
-            color: #aaa;
-        }
+        body { background-color: #121212; color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: #1a1a1a; padding: 20px; border-radius: 20px; width: 300px; border: 1px solid #333; }
+        .status { color: #aaa; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+        .content { display: flex; gap: 10px; }
+        .left { background: #222; padding: 10px; border-radius: 10px; flex: 1; }
+        .right { background: #2a2a1a; padding: 10px; border-radius: 10px; flex: 1.2; }
+        .title { font-size: 14px; margin-bottom: 5px; }
+        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 5px; }
+        .cab { font-size: 10px; color: #aaa; background: #333; padding: 2px 5px; border-radius: 5px; display: inline-block; }
+        .next-title { font-size: 10px; color: #aaa; font-weight: bold; margin-bottom: 5px; }
+        .next-item { font-size: 12px; margin-bottom: 5px; border-bottom: 1px solid #444; padding-bottom: 5px; }
     </style>
 </head>
 <body>
 
-    <div class="widget-box">
-        <div class="header" id="status-text">Загрузка...</div>
-        
-        <div class="main-content">
-            <div class="left-block">
-                <div class="subject-title" id="current-subject">-</div>
-                <div class="time-display" id="current-time">--:--</div>
-                <div class="cabinet" id="current-cab">-</div>
+    <div class="box">
+        <div class="status" id="status">ЗАГРУЗКА...</div>
+        <div class="content">
+            <div class="left">
+                <div class="title" id="subj">-</div>
+                <div class="time" id="time">-</div>
+                <div class="cab" id="cab">-</div>
             </div>
-
-            <div class="right-block" id="next-lessons-block">
-                <div class="right-header">ДАЛЬШЕ</div>
+            <div class="right">
+                <div class="next-title">ДАЛЬШЕ</div>
+                <div id="next-list">-</div>
             </div>
         </div>
     </div>
 
     <script>
+        // Расписание звонков (2 смена)
         const bells = [
-            { start: 1400, end: 1440 },
-            { start: 1455, end: 1535 },
-            { start: 1545, end: 1625 },
-            { start: 1635, end: 1715 },
-            { start: 1720, end: 1800 },
-            { start: 1805, end: 1845 },
-            { start: 1850, end: 1930 }
+            { start: 1400, end: 1440 }, // 1
+            { start: 1455, end: 1535 }, // 2
+            { start: 1545, end: 1625 }, // 3
+            { start: 1635, end: 1715 }, // 4
+            { start: 1720, end: 1800 }, // 5
+            { start: 1805, end: 1845 }, // 6
+            { start: 1850, end: 1930 }  // 7
         ];
 
-        const timetable = {
-            0: [
-                { subj: "Разговор о важном", cab: "-" },
-22:35
-{ subj: "Алгебра", cab: "М" },
-                { subj: "Физика", cab: "Ф" },
-                { subj: "Биология", cab: "Б" },
-                { subj: "Литература", cab: "И" },
-                { subj: "Математика (грамматика)", cab: "М" }
-            ],
-            1: [
-                { subj: "Геометрия", cab: "О" },
-                { subj: "Статистика", cab: "М" },
-                { subj: "История", cab: "И" },
-                { subj: "ИЗО", cab: "И" },
-                { subj: "Русский язык", cab: "Р" },
-                { subj: "Музыка", cab: "Р" },
-                { subj: "Физика", cab: "Ф" }
-            ],
-            2: [
-                { subj: "Ф-РА", cab: "С" },
-                { subj: "Английский язык", cab: "А" },
-                { subj: "Русский язык", cab: "Г" },
-                { subj: "Алгебра", cab: "М" },
-                { subj: "История", cab: "И" },
-                { subj: "География", cab: "Г" },
-                { subj: "Литература", cab: "Р" },
-                { subj: "История", cab: "И" }
-            ],
-            3: [
-                { subj: "Русский язык", cab: "М" },
-                { subj: "Геометрия", cab: "Р" },
-                { subj: "История", cab: "И" },
-                { subj: "Биология", cab: "Б" },
-                { subj: "Английский язык", cab: "А" },
-                { subj: "Литература", cab: "Р" },
-                { subj: "География", cab: "Г" }
-            ],
-            4: [
-                { subj: "Алгебра", cab: "М" },
-                { subj: "Русский язык", cab: "И" },
-                { subj: "Труд", cab: "Б" },
-                { subj: "Труд", cab: "Б" },
-                { subj: "Английский язык", cab: "А" },
-                { subj: "Информатика", cab: "Инф" },
-                { subj: "География", cab: "Г" }
-            ]
+        // Расписание 7 "А"
+        const schedule = {
+            1: ["Геометрия", "Статистика", "История", "ИЗО", "Русский язык", "Музыка", "Физика"], // Вторник
+            2: ["Ф-РА", "Английский", "Русский язык", "Алгебра", "История", "География", "Литература"], // Среда
+            3: ["Русский язык", "Геометрия", "История", "Биология", "Английский", "Литература", "География"], // Четверг
+            4: ["Алгебра", "Русский язык", "Труд", "Труд", "Английский", "Информатика", "География"] // Пятница
+        };
+        // Кабинеты (в том же порядке)
+        const cabs = {
+            1: ["О", "М", "И", "И", "Р", "Р", "Ф"],
+            2: ["С", "А", "Г", "М", "И", "Г", "Р"],
+            3: ["М", "Р", "И", "Б", "А", "Р", "Г"],
+            4: ["М", "И", "Б", "Б", "А", "Инф", "Г"]
         };
 
-        function updateWidget() {
+        function update() {
             try {
                 const now = new Date();
-                const day = now.getDay() - 1; 
+                const day = now.getDay(); // 1 - Пн, 2 - Вт и т.д.
                 const currentMins = now.getHours() * 100 + now.getMinutes();
-                
-                const statusEl = document.getElementById('status-text');
-                const subjEl = document.getElementById('current-subject');
-                const timeEl = document.getElementById('current-time');
-                const cabEl = document.getElementById('current-cab');
-                const nextBlock = document.getElementById('next-lessons-block');
 
-                nextBlock.innerHTML = '<div class="right-header">ДАЛЬШЕ</div>';
+                const statusEl = document.getElementById('status');
+                const subjEl = document.getElementById('subj');
+                const timeEl = document.getElementById('time');
+                const cabEl = document.getElementById('cab');
+                const nextEl = document.getElementById('next-list');
 
-                if (day < 0 || day > 4) {
+                // Проверка на выходные
+                if (day === 0 || day === 6) {
                     statusEl.innerText = "ВЫХОДНОЙ";
-                    subjEl.innerText = "Отдыхай!";
+                    subjEl.innerText = "Отдыхай";
                     timeEl.innerText = "--:--";
                     cabEl.innerText = "Дома";
-                    nextBlock.innerHTML += '<div style="color:#aaa; font-size:12px;">Сегодня нет уроков</div>';
+                    nextEl.innerHTML = "Нет уроков";
                     return;
                 }
 
-                const todaySchedule = timetable[day] || [];
-                let activeLessonIndex = -1;
-                let nextLessonIndex = -1;
-
+                let activeIdx = -1;
+                let nextIdx = -1;
+22:51
+// Ищем текущий урок
                 for (let i = 0; i < bells.length; i++) {
-                    const bell = bells[i];
-                    if (currentMins >= bell.start && currentMins < bell.end) {
-                        activeLessonIndex = i;
-                        nextLessonIndex = i + 1;
+                    if (currentMins >= bells[i].start && currentMins < bells[i].end) {
+                        activeIdx = i;
+                        nextIdx = i + 1;
                         break;
-                    } else if (currentMins < bell.start) {
-                        nextLessonIndex = i;
+                    } else if (currentMins < bells[i].start) {
+                        nextIdx = i;
                         break;
                     }
                 }
 
-                if (activeLessonIndex === -1 && nextLessonIndex === -1) {
-                    statusEl.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
-                    subjEl.innerText = "Отдыхай!";
-                    timeEl.innerText = "--:--";
-                    cabEl.innerText = "Дома";
-                    return;
-                }
-
-                if (activeLessonIndex !== -1 && todaySchedule[activeLessonIndex]) {
+                if (activeIdx !== -1) {
                     statusEl.innerText = "СЕЙЧАС ИДЁТ";
-22:35
-const les = todaySchedule[activeLessonIndex];
-                    subjEl.innerText = les.subj;
-                    timeEl.innerText = formatTime(bells[activeLessonIndex].start) + " - " + formatTime(bells[activeLessonIndex].end);
-                    cabEl.innerText = "каб. " + les.cab;
-                } else if (nextLessonIndex !== -1 && todaySchedule[nextLessonIndex]) {
+                    subjEl.innerText = schedule[day][activeIdx] || "-";
+                    timeEl.innerText = format(bells[activeIdx].start) + " - " + format(bells[activeIdx].end);
+                    cabEl.innerText = "каб. " + (cabs[day][activeIdx] || "-");
+                } else if (nextIdx !== -1) {
                     statusEl.innerText = "СКОРО УРОК";
-                    const les = todaySchedule[nextLessonIndex];
-                    subjEl.innerText = les.subj;
-                    timeEl.innerText = formatTime(bells[nextLessonIndex].start);
-                    cabEl.innerText = "каб. " + les.cab;
+                    subjEl.innerText = schedule[day][nextIdx] || "-";
+                    timeEl.innerText = format(bells[nextIdx].start);
+                    cabEl.innerText = "каб. " + (cabs[day][nextIdx] || "-");
                 } else {
                     statusEl.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
-                    subjEl.innerText = "Отдыхай!";
+                    subjEl.innerText = "Отдыхай";
                     timeEl.innerText = "--:--";
                     cabEl.innerText = "Дома";
+                    nextEl.innerHTML = "Нет уроков";
                     return;
                 }
 
+                // Заполняем правый блок
+                nextEl.innerHTML = "";
                 let count = 0;
-                for (let j = nextLessonIndex; j < bells.length; j++) {
-                    if (todaySchedule[j] && count < 3) {
-                        const les = todaySchedule[j];
-                        const timeStr = formatTime(bells[j].start);
-                        const itemHTML = '<div class="next-item"><div class="next-subject">' + les.subj + '</div><div class="next-time">' + timeStr + ' • каб. ' + les.cab + '</div></div>';
-                        nextBlock.innerHTML += itemHTML;
+                for (let j = nextIdx; j < bells.length; j++) {
+                    if (schedule[day][j] && count < 2) {
+                        nextEl.innerHTML += '<div class="next-item">' + schedule[day][j] + '<br><span style="color:#aaa;font-size:10px;">' + format(bells[j].start) + '</span></div>';
                         count++;
                     }
                 }
-                
-                if (count === 0) {
-                     nextBlock.innerHTML += '<div style="color:#aaa; font-size:12px;">Больше нет</div>';
-                }
+                if (count === 0) nextEl.innerHTML = "Больше нет";
+
             } catch (e) {
-                document.getElementById('status-text').innerText = "ОШИБКА КОДА";
-                console.error(e);
+                document.getElementById('status').innerText = "ОШИБКА!";
+                console.log(e);
             }
         }
 
-        function formatTime(val) {
-            let s = val.toString().padStart(4, '0');
-            return s.slice(0, 2) + ":" + s.slice(2);
+        function format(val) {
+            let s = val.toString();
+            return s.substring(0, 2) + ":" + s.substring(2);
         }
 
-        updateWidget();
-        setInterval(updateWidget, 60000);
+        update();
+        setInterval(update, 60000); // Обновлять каждую минуту
     </script>
 </body>
 </html>
