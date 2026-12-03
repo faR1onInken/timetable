@@ -1,15 +1,159 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <title>Проверка</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #121212; display: flex; justify-content: center; align-items: center; height: 100vh; color: #fff; }
+        
+        .widget-box { 
+            width: 100%; height: 100%; 
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a1a 100%); 
+            border-radius: 24px; padding: 16px; 
+            display: flex; flex-direction: column;
+        }
+        .header { font-size: 12px; color: #aaaaaa; font-weight: bold; letter-spacing: 1px; margin-bottom: 12px; text-transform: uppercase; }
+        .main-content { display: flex; gap: 12px; flex: 1; }
+        
+        .left-block { flex: 1; background-color: rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: center; }
+        .subject-title { font-size: 14px; color: #fff; margin-bottom: 4px; }
+        .time-display { font-size: 20px; font-weight: bold; color: #e0e0a0; margin-bottom: 8px; }
+        .cabinet { font-size: 10px; color: #aaa; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 8px; display: inline-block; align-self: flex-start; }
+        
+        .right-block { flex: 1.2; background-color: rgba(42, 42, 26, 0.8); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; }
+        .right-header { font-size: 10px; color: #aaaaaa; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; }
+        .next-item { margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+        .next-item:last-child { border-bottom: none; }
+        .next-subject { font-size: 13px; font-weight: 500; }
+        .next-time { font-size: 10px; color: #aaa; }
+    </style>
 </head>
-<body style="background: black; color: white; font-family: sans-serif; padding: 50px; text-align: center;">
-    <h1 style="color: #e0e0a0;">СКРИПТ РАБОТАЕТ!</h1>
-    <h2 id="test-time">Ждем время...</h2>
+<body>
+
+    <div class="widget-box">
+        <div class="header" id="status-text">ЗАГРУЗКА...</div>
+        
+        <div class="main-content">
+            <div class="left-block">
+                <div class="subject-title" id="current-subject">-</div>
+                <div class="time-display" id="current-time">--:--</div>
+                <div class="cabinet" id="current-cab">-</div>
+            </div>
+
+            <div class="right-block" id="next-lessons-block">
+                <div class="right-header">ДАЛЬШЕ</div>
+            </div>
+        </div>
+    </div>
 
     <script>
-        const now = new Date();
-        document.getElementById('test-time').innerText = "Твое время: " + now.getHours() + ":" + now.getMinutes();
+        // Время звонков (2 смена)
+        const bells = [
+            { start: 1400, end: 1440 }, { start: 1455, end: 1535 },
+            { start: 1545, end: 1625 }, { start: 1635, end: 1715 },
+            { start: 1720, end: 1800 }, { start: 1805, end: 1845 },
+            { start: 1850, end: 1930 }
+        ];
+
+        // Расписание 7 "А" (1 - Вторник, 2 - Среда, 3 - Четверг, 4 - Пятница)
+        const schedule = {
+            1: ["Геометрия", "Статистика", "История", "ИЗО", "Русский язык", "Музыка", "Физика"],
+            2: ["Ф-РА", "Английский", "Русский язык", "Алгебра", "История", "География", "Литература"],
+            3: ["Русский язык", "Геометрия", "История", "Биология", "Английский", "Литература", "География"],
+            4: ["Алгебра", "Русский язык", "Труд", "Труд", "Английский", "Информатика", "География"]
+        };
+        
+        const cabs = {
+            1: ["О", "М", "И", "И", "Р", "Р", "Ф"],
+            2: ["С", "А", "Г", "М", "И", "Г", "Р"],
+            3: ["М", "Р", "И", "Б", "А", "Р", "Г"],
+            4: ["М", "И", "Б", "Б", "А", "Инф", "Г"]
+        };
+
+        function update() {
+            const now = new Date();
+            const day = now.getDay(); // 1 - Пн, 2 - Вт...
+            const currentMins = now.getHours() * 100 + now.getMinutes();
+
+            const statusEl = document.getElementById('status-text');
+23:01
+const subjEl = document.getElementById('current-subject');
+            const timeEl = document.getElementById('current-time');
+            const cabEl = document.getElementById('current-cab');
+            const nextBlock = document.getElementById('next-lessons-block');
+            
+            nextBlock.innerHTML = '<div class="right-header">ДАЛЬШЕ</div>';
+
+            // Выходные (Сб, Вс)
+            if (day === 0 || day === 6) {
+                statusEl.innerText = "ВЫХОДНОЙ";
+                subjEl.innerText = "Отдыхай";
+                timeEl.innerText = "--:--";
+                cabEl.innerText = "Дома";
+                nextBlock.innerHTML += '<div style="color:#aaa; font-size:12px;">Сегодня нет уроков</div>';
+                return;
+            }
+
+            const todaySubj = schedule[day] || [];
+            const todayCabs = cabs[day] || [];
+            let activeIdx = -1;
+            let nextIdx = -1;
+
+            // Ищем текущий урок
+            for (let i = 0; i < bells.length; i++) {
+                if (currentMins >= bells[i].start && currentMins < bells[i].end) {
+                    activeIdx = i;
+                    nextIdx = i + 1;
+                    break;
+                } else if (currentMins < bells[i].start) {
+                    nextIdx = i;
+                    break;
+                }
+            }
+
+            // Вывод текущего урока
+            if (activeIdx !== -1) {
+                statusEl.innerText = "СЕЙЧАС ИДЁТ";
+                subjEl.innerText = todaySubj[activeIdx] || "-";
+                timeEl.innerText = format(bells[activeIdx].start) + " - " + format(bells[activeIdx].end);
+                cabEl.innerText = "каб. " + (todayCabs[activeIdx] || "-");
+            } else if (nextIdx !== -1) {
+                statusEl.innerText = "СКОРО УРОК";
+                subjEl.innerText = todaySubj[nextIdx] || "-";
+                timeEl.innerText = format(bells[nextIdx].start);
+                cabEl.innerText = "каб. " + (todayCabs[nextIdx] || "-");
+            } else {
+                statusEl.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
+                subjEl.innerText = "Отдыхай";
+                timeEl.innerText = "--:--";
+                cabEl.innerText = "Дома";
+                return;
+            }
+
+            // Заполнение правого блока (следующие уроки)
+            let count = 0;
+            for (let j = nextIdx; j < bells.length; j++) {
+                if (todaySubj[j] && count < 3) {
+                    nextBlock.innerHTML += '<div class="next-item"><div class="next-subject">' + todaySubj[j] + '</div><div class="next-time">' + format(bells[j].start) + ' • каб. ' + todayCabs[j] + '</div></div>';
+                    count++;
+                }
+            }
+            if (count === 0) {
+                nextBlock.innerHTML += '<div style="color:#aaa; font-size:12px;">Больше нет</div>';
+            }
+        }
+
+        function format(val) {
+            let s = val.toString().padStart(4, '0');
+            return s.substring(0, 2) + ":" + s.substring(2);
+        }
+
+        // Запускаем сразу
+        update();
+        setInterval(update, 60000);
     </script>
 </body>
 </html>
