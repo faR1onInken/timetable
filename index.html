@@ -4,17 +4,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { background: #121212; margin: 0; color: white; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
-        .widget { background: linear-gradient(135deg, #1a1a1a, #2a2a1a); border-radius: 20px; padding: 12px; width: 100%; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
-        .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; }
-        .content { display: flex; gap: 8px; flex: 1; }
-        .left { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-        .right { background: rgba(42,42,26,0.8); border-radius: 12px; padding: 10px; flex: 1.2; }
-        .subj { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
-        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
+        /* Фиксируем размер окна, чтобы оно не растягивалось */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+        
+        .widget {
+            width: 340px;  /* Ширина под телефон */
+            height: 500px; /* Высота под 2х3 */
+            background: linear-gradient(135deg, #1a1a1a, #2a2a1a);
+            border-radius: 20px;
+            padding: 12px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .status { font-size: 11px; color: #aaa; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .content { display: flex; gap: 10px; flex: 1; }
+        
+        .left { 
+            background: rgba(255,255,255,0.05); 
+            border-radius: 14px; 
+            padding: 10px; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; /* Текст по центру блока */
+        }
+        
+        .right { 
+            background: rgba(42,42,26,0.8); 
+            border-radius: 14px; 
+            padding: 10px; 
+            flex: 1.2; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .subj { font-size: 15px; font-weight: bold; margin-bottom: 6px; color: white; }
+        .time { color: #e0e0a0; font-size: 20px; font-weight: bold; margin-bottom: 8px; }
         .cab { font-size: 10px; color: #aaa; background: #333; padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
-        .next-item { font-size: 11px; border-bottom: 1px solid #444; padding-bottom: 4px; margin-bottom: 4px; }
+        
+        .next-title { font-size: 10px; color: #aaa; margin-bottom: 8px; font-weight: bold; }
+        .next-item { font-size: 12px; border-bottom: 1px solid #444; padding-bottom: 6px; margin-bottom: 6px; color: white; }
         .next-item:last-child { border-bottom: none; margin-bottom: 0; }
+        .next-time { color: #aaa; font-size: 10px; }
     </style>
 </head>
 <body>
@@ -28,7 +73,7 @@
                 <div class="cab" id="cab">-</div>
             </div>
             <div class="right">
-                <div style="font-size:10px; color:#aaa; margin-bottom:6px;">ДАЛЬШЕ</div>
+                <div class="next-title">ДАЛЬШЕ</div>
                 <div id="next"></div>
             </div>
         </div>
@@ -58,6 +103,7 @@
             const now = new Date();
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
+            
             const status = document.getElementById('status');
             const subj = document.getElementById('subj');
             const time = document.getElementById('time');
@@ -71,7 +117,7 @@
                 subj.innerText = "Отдыхай";
                 time.innerText = "--:--";
                 cab.innerText = "Дома";
-                nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Нет уроков</div>";
+                nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Нет уроков</div>";
                 return;
             }
 
@@ -109,14 +155,14 @@
             let count = 0;
             for (let j = nextI; j < bells.length; j++) {
                 if (sched[j] && count < 3) {
-                    nextBlock.innerHTML += "<div class='next-item'>" + sched[j] + "<br><span style='color:#aaa;font-size:10px;'>" + f(bells[j].s) + " • " + cabList[j] + "</span></div>";
+                    nextBlock.innerHTML += "<div class='next-item'>" + sched[j] + "<div class='next-time'>" + f(bells[j].s) + " • каб. " + cabList[j] + "</div></div>";
                     count++;
                 }
             }
-            if (count === 0) nextBlock.innerHTML = "<div style='color:#aaa;font-size:11px;'>Больше нет</div>";
+            if (count === 0) nextBlock.innerHTML = "<div style='color:#aaa;font-size:12px;'>Больше нет</div>";
         }
 
-        function f(v) { let s = v.toString(); return s.substring(0, 2) + ":" + s.substring(2); }
+        function f(v) { let s = v.toString().padStart(4, '0'); return s.substring(0, 2) + ":" + s.substring(2); }
 
         update();
         setInterval(update, 60000);
