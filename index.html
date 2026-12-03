@@ -4,18 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
+        /* Жестко фиксируем размеры под виджет 2х3 */
         html, body {
-            margin: 0; padding: 0; background-color: #121212;
+            margin: 0; padding: 0; background-color: #000;
             display: flex; justify-content: center; align-items: center;
-            height: 100vh; font-family: sans-serif; overflow: hidden;
+            width: 100vw; height: 100vh; font-family: sans-serif; overflow: hidden;
         }
         .widget {
-            width: 340px; height: 500px;
-            /* ТУТ НОВЫЙ ГРАДИЕНТ: слева синий, справа фиолетовый */
+            width: 340px; height: 480px; /* Чуть уменьшили высоту, чтобы не было отступов */
             background: linear-gradient(135deg, #0B3B60 0%, #4B0082 100%);
-            border-radius: 20px; padding: 12px; box-sizing: border-box;
-            display: flex; flex-direction: column; border: 1px solid #333;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 24px; padding: 12px; box-sizing: border-box;
+            display: flex; flex-direction: column;
         }
         .status { font-size: 11px; color: #ccc; font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
         .content { display: flex; gap: 8px; flex: 1; }
@@ -23,12 +22,10 @@
         .left { 
             background: rgba(255,255,255,0.1); border-radius: 14px; 
             padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; 
-            backdrop-filter: blur(5px); /* Легкое размытие для красоты */
         }
         .right { 
             background: rgba(255,255,255,0.05); border-radius: 14px; 
             padding: 8px; flex: 1.2; display: flex; flex-direction: column;
-            backdrop-filter: blur(5px);
         }
         
         .subj { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: white; }
@@ -39,10 +36,7 @@
         .next-item { 
             font-size: 11px; 
             border-bottom: 1px solid rgba(255,255,255,0.1); 
-            padding-bottom: 4px; 
-            margin-bottom: 4px; 
-            color: white; 
-            line-height: 1.2;
+            padding-bottom: 4px; margin-bottom: 4px; color: white; line-height: 1.2;
         }
         .next-item:last-child { border-bottom: none; margin-bottom: 0; }
         .next-time { color: #ccc; font-size: 9px; }
@@ -67,65 +61,21 @@
 
     <script>
         const bells = {
-            "empty": { s: 1215, e: 1255 }, 
-            "0": { s: 1300, e: 1340 },     
-            "1": { s: 1400, e: 1440 },     
-            "2": { s: 1455, e: 1535 },     
-            "3": { s: 1545, e: 1625 },     
-            "4": { s: 1635, e: 1715 },     
-            "5": { s: 1720, e: 1800 },     
-            "6": { s: 1805, e: 1845 },     
-            "7": { s: 1850, e: 1930 }      
+            "empty": { s: 1215, e: 1255 }, "0": { s: 1300, e: 1340 }, "1": { s: 1400, e: 1440 },
+            "2": { s: 1455, e: 1535 }, "3": { s: 1545, e: 1625 }, "4": { s: 1635, e: 1715 },
+            "5": { s: 1720, e: 1800 }, "6": { s: 1805, e: 1845 }, "7": { s: 1850, e: 1930 }
         };
 
         const schedule = {
-            1: [
-                { mark: "empty", subj: "Разговор о важном", cab: "Р" },
-                { mark: "2", subj: "Алгебра", cab: "М" }, 
-                { mark: "3", subj: "Физика", cab: "Ф" }, 
-                { mark: "4", subj: "Биология", cab: "Б" }, 
-                { mark: "5", subj: "Литература", cab: "И" }, 
-                { mark: "6", subj: "Мат. грам.", cab: "М" } 
-            ],
-            2: [
-                { mark: "empty", subj: "Геометрия", cab: "ОБЖ" }, 
-                { mark: "0", subj: "Статистика", cab: "М" }, 
-                { mark: "1", subj: "История", cab: "И" }, 
-                { mark: "2", subj: "ИЗО", cab: "И" }, 
-                { mark: "3", subj: "Русский язык", cab: "Р" }, 
-                { mark: "4", subj: "Музыка", cab: "Р" }, 
-                { mark: "5", subj: "Физика", cab: "Ф" } 
-            ],
-            3: [
-                { mark: "empty", subj: "Ф-РА", cab: "С" }, 
-                { mark: "0", subj: "Английский", cab: "А" }, 
-                { mark: "1", subj: "Русский язык", cab: "Г" }, 
-                { mark: "2", subj: "Алгебра", cab: "М" }, 
-                { mark: "3", subj: "История", cab: "И" }, 
-                { mark: "4", subj: "География", cab: "Г" }, 
-                { mark: "5", subj: "Литература", cab: "Р" } 
-            ],
-            4: [
-                { mark: "0", subj: "Русский язык", cab: "М" }, 
-                { mark: "1", subj: "Разг. о важн.", cab: "Р" }, 
-                { mark: "2", subj: "Геометрия", cab: "М" }, 
-                { mark: "3", subj: "История", cab: "И" },
-                { mark: "4", subj: "Биология", cab: "Б" },
-                { mark: "5", subj: "Английский", cab: "М" }
-            ],
-            5: [
-                { mark: "0", subj: "Алгебра", cab: "М" }, 
-                { mark: "1", subj: "Русский язык", cab: "И" }, 
-                { mark: "2", subj: "Труд", cab: "Б" }, 
-                { mark: "3", subj: "Труд", cab: "Б" }, 
-                { mark: "4", subj: "Английский", cab: "А" }, 
-                { mark: "5", subj: "Информатика", cab: "Инф" }, 
-                { mark: "6", subj: "География", cab: "Г" } 
-            ]
+            1: [{ mark: "empty", subj: "Разговор о важном", cab: "Р" }, { mark: "2", subj: "Алгебра", cab: "М" }, { mark: "3", subj: "Физика", cab: "Ф" }, { mark: "4", subj: "Биология", cab: "Б" }, { mark: "5", subj: "Литература", cab: "И" }, { mark: "6", subj: "Мат. грам.", cab: "М" }],
+            2: [{ mark: "empty", subj: "Геометрия", cab: "ОБЖ" }, { mark: "0", subj: "Статистика", cab: "М" }, { mark: "1", subj: "История", cab: "И" }, { mark: "2", subj: "ИЗО", cab: "И" }, { mark: "3", subj: "Русский язык", cab: "Р" }, { mark: "4", subj: "Музыка", cab: "Р" }, { mark: "5", subj: "Физика", cab: "Ф" }],
+            3: [{ mark: "empty", subj: "Ф-РА", cab: "С" }, { mark: "0", subj: "Английский", cab: "А" }, { mark: "1", subj: "Русский язык", cab: "Г" }, { mark: "2", subj: "Алгебра", cab: "М" }, { mark: "3", subj: "История", cab: "И" }, { mark: "4", subj: "География", cab: "Г" }, { mark: "5", subj: "Литература", cab: "Р" }],
+            4: [{ mark: "0", subj: "Русский язык", cab: "М" }, { mark: "1", subj: "Разг. о важн.", cab: "Р" }, { mark: "2", subj: "Геометрия", cab: "М" }, { mark: "3", subj: "История", cab: "И" }, { mark: "4", subj: "Биология", cab: "Б" }, { mark: "5", subj: "Английский", cab: "М" }],
+            5: [{ mark: "0", subj: "Алгебра", cab: "М" }, { mark: "1", subj: "Русский язык", cab: "И" }, { mark: "2", subj: "Труд", cab: "Б" }, { mark: "3", subj: "Труд", cab: "Б" }, { mark: "4", subj: "Английский", cab: "А" }, { mark: "5", subj: "Информатика", cab: "Инф" }, { mark: "6", subj: "География", cab: "Г" }]
         };
 
         function update() {
-            const now = new Date(); // Реальное время
+            const now = new Date();
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -139,58 +89,39 @@
 
             if (d === 0 || d === 6) {
                 status.innerText = "ВЫХОДНОЙ";
-                subj.innerText = "Отдыхай";
-                time.innerText = "--:--";
-                cab.innerText = "Дома";
+                subj.innerText = "Отдыхай"; time.innerText = "--:--"; cab.innerText = "Дома";
                 nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Нет уроков</div>";
                 return;
             }
 
             if (m < 800) {
                 status.innerText = "ДОБРОЕ УТРО";
-                subj.innerText = "Спи пока";
-                time.innerText = "Уроки позже";
-                cab.innerText = "Дома";
+                subj.innerText = "Спи пока"; time.innerText = "Уроки позже"; cab.innerText = "Дома";
                 nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Всё будет</div>";
                 return;
             }
 
             const today = schedule[d];
-            if (!today) {
-                 status.innerText = "НЕТ РАСПИСАНИЯ";
-                 return;
-            }
+            if (!today) return;
 
-            let curr = -1;
-            let nextI = -1;
+            let curr = -1; let nextI = -1;
 
             for (let i = 0; i < today.length; i++) {
                 const lessonBell = bells[today[i].mark];
-                if (m >= lessonBell.s && m < lessonBell.e) {
-                    curr = i; 
-                    nextI = i + 1; 
-                    break;
-                } else if (m < lessonBell.s) {
-                    nextI = i; 
-                    break;
-                }
+                if (m >= lessonBell.s && m < lessonBell.e) { curr = i; nextI = i + 1; break; } 
+                else if (m < lessonBell.s) { nextI = i; break; }
             }
 
             if (curr !== -1) {
-                status.innerText = "СЕЙЧАС ИДЁТ";
-                subj.innerText = today[curr].subj;
+                status.innerText = "СЕЙЧАС ИДЁТ"; subj.innerText = today[curr].subj;
                 time.innerText = f(bells[today[curr].mark].s) + " - " + f(bells[today[curr].mark].e);
                 cab.innerText = today[curr].cab !== "-" ? "каб. " + today[curr].cab : "ОБЖ";
             } else if (nextI !== -1) {
-                status.innerText = "СКОРО УРОК";
-                subj.innerText = today[nextI].subj;
+                status.innerText = "СКОРО УРОК"; subj.innerText = today[nextI].subj;
                 time.innerText = f(bells[today[nextI].mark].s);
                 cab.innerText = today[nextI].cab !== "-" ? "каб. " + today[nextI].cab : "ОБЖ";
             } else {
-                status.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
-                subj.innerText = "Отдыхай";
-                time.innerText = "--:--";
-                cab.innerText = "Дома";
+                status.innerText = "УРОКИ ЗАКОНЧИЛИСЬ"; subj.innerText = "Отдыхай"; time.innerText = "--:--"; cab.innerText = "Дома";
                 return;
             }
 
@@ -205,9 +136,7 @@
         }
 
         function f(v) { let s = v.toString().padStart(4, '0'); return s.substring(0, 2) + ":" + s.substring(2); }
-
-        update();
-        setInterval(update, 60000);
+        update(); setInterval(update, 60000);
     </script>
 </body>
 </html>
