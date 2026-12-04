@@ -4,109 +4,76 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
+        /* Жестко фиксируем размеры под виджет 2х3 (примерно 360x540) */
         html, body {
             margin: 0; padding: 0; 
             background-color: #121212; 
-            height: 100vh; font-family: sans-serif; 
+            width: 100vw; height: 100vh;
             overflow: hidden;
+            font-family: sans-serif;
             display: flex; justify-content: center; align-items: center;
         }
         
         .widget {
-            width: 100vw; 
-            height: 100vh; 
+            width: 100vw; height: 100vh;
             background: linear-gradient(135deg, #0B3B60 0%, #4B0082 100%);
-            border-radius: 0px;
             padding: 12px; box-sizing: border-box;
             display: flex; flex-direction: column;
-            transition: background 0.5s ease;
         }
 
         .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            font-size: 11px;
-            color: #ccc;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            display: flex; justify-content: space-between;
+            font-size: 11px; color: #fff; font-weight: bold;
+            text-transform: uppercase; margin-bottom: 8px;
         }
-        .day-name { color: #fff; }
-        .current-time { color: #e0e0a0; }
 
         .content { display: flex; gap: 8px; flex: 1; }
         
         .left { 
             background: rgba(0,0,0,0.3); border-radius: 14px; 
-            padding: 12px; flex: 1; display: flex; flex-direction: column; 
-            justify-content: flex-start; 
+            padding: 10px; flex: 1; display: flex; flex-direction: column; 
         }
         .right { 
             background: rgba(0,0,0,0.2); border-radius: 14px; 
             padding: 10px; flex: 1.2; display: flex; flex-direction: column;
+            overflow-y: hidden;
         }
         
         .status { font-size: 10px; color: #ccc; font-weight: bold; margin-bottom: 4px; }
-        .subj { font-size: 16px; font-weight: bold; margin-bottom: 4px; color: white; }
-        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; margin-bottom: 15px; }
+        .subj { font-size: 16px; font-weight: bold; color: white; margin-bottom: 2px; }
+        .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; align-self: flex-start; margin-bottom: 10px; }
         
         .next-title { font-size: 10px; color: #ccc; margin-bottom: 6px; font-weight: bold; }
-        .next-item { 
-            font-size: 11px; border-bottom: 1px solid rgba(255,255,255,0.1); 
-            padding-bottom: 4px; margin-bottom: 4px; color: white; line-height: 1.2;
-        }
-        .next-item:last-child { border-bottom: none; margin-bottom: 0; }
+        .next-item { font-size: 11px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 3px; margin-bottom: 3px; color: white; }
         .next-time { color: #ccc; font-size: 9px; }
 
-        /* Блок цитаты - без фона, без рамок */
-        .quote-block {
-            background: transparent;
-            padding: 0;
-            margin-top: 10px;
-            width: 100%;
-            text-align: left;
-        }
-        .quote-text {
-            font-size: 11px; 
-            color: #eee;
-            font-style: italic;
-            line-height: 1.3;
-            margin-bottom: 4px;
-        }
-        .quote-author {
-            font-size: 10px; 
-            color: #e0e0a0;
-            font-weight: bold;
-        }
+        .quote-block { margin-top: auto; }
+        .quote-text { font-size: 10px; color: #eee; font-style: italic; line-height: 1.3; }
+        .quote-author { font-size: 9px; color: #e0e0a0; font-weight: bold; margin-top: 2px; }
     </style>
 </head>
 <body>
 
     <div class="widget" id="widget-bg">
         <div class="header">
-            <span class="day-name" id="day-name">ДЕНЬ</span>
-            <span class="current-time" id="clock">00:00</span>
+            <span id="day-name">ДЕНЬ</span>
+            <span id="clock">00:00</span>
         </div>
 
         <div class="content">
-            <!-- ЛЕВЫЙ БЛОК -->
             <div class="left">
                 <div class="status" id="status">ЗАГРУЗКА...</div>
                 <div class="subj" id="subj">-</div>
                 <div class="time" id="time">--:--</div>
                 <div class="cab" id="cab">-</div>
                 
-                <!-- ЦИТАТА ПОД НАДПИСЬЮ -->
                 <div class="quote-block">
                     <div class="quote-text" id="quote-text"></div>
                     <div class="quote-author" id="quote-author"></div>
                 </div>
             </div>
 
-            <!-- ПРАВЫЙ БЛОК -->
             <div class="right">
                 <div class="next-title">ДАЛЬШЕ</div>
                 <div id="next"></div>
@@ -116,15 +83,9 @@
 
     <script>
         const bells = {
-            "empty": { s: 1215, e: 1255 }, 
-            "0": { s: 1300, e: 1340 },     
-            "1": { s: 1400, e: 1440 },     
-            "2": { s: 1455, e: 1535 },     
-            "3": { s: 1545, e: 1625 },     
-            "4": { s: 1635, e: 1715 },     
-            "5": { s: 1720, e: 1800 },     
-            "6": { s: 1805, e: 1845 },     
-            "7": { s: 1850, e: 1930 }      
+            "empty": { s: 1215, e: 1255 }, "0": { s: 1300, e: 1340 }, "1": { s: 1400, e: 1440 }, 
+            "2": { s: 1455, e: 1535 }, "3": { s: 1545, e: 1625 }, "4": { s: 1635, e: 1715 }, 
+            "5": { s: 1720, e: 1800 }, "6": { s: 1805, e: 1845 }, "7": { s: 1850, e: 1930 }
         };
 
         const schedule = {
@@ -136,64 +97,32 @@
         };
 
         const daysOfWeek = ["ВОСКРЕСЕНЬЕ", "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"];
-
         const quotes = [
-            { text: "Выбери себе работу по душе, и тебе не придется работать ни одного дня в своей жизни.", author: "Конфуций" },
+            { text: "Выбери себе работу по душе, и тебе не придется работать ни одного дня.", author: "Конфуций" },
             { text: "Единственный способ сделать отличную работу — любить то, что ты делаешь.", author: "Стив Джобс" },
             { text: "Успех — это способность идти от неудачи к неудаче, не теряя энтузиазма.", author: "Уинстон Черчилль" },
             { text: "Образование — самое мощное оружие, которым можно изменить мир.", author: "Нельсон Мандела" },
             { text: "Мы не можем решить наши проблемы тем же мышлением, которым мы их создали.", author: "Альберт Эйнштейн" },
-            { text: "Воображение важнее знания. Логика приведет тебя из пункта А в пункт Б. Воображение приведет тебя куда угодно.", author: "Альберт Эйнштейн" },
             { text: "Не важно, как медленно ты идешь, главное — ты не останавливаешься.", author: "Конфуций" },
-            { text: "Чтобы дойти до цели, надо прежде всего идти.", author: "Оноре де Бальзак" },
             { text: "Будь тем изменением, которое ты хочешь видеть в мире.", author: "Махатма Ганди" },
-            { text: "Жизнь — это то, что происходит с тобой, пока ты строишь планы.", author: "Джон Леннон" },
             { text: "Ты не можешь изменить направление ветра, но можешь настроить паруса.", author: "Неизвестный автор" },
-            { text: "Лучшее время посадить дерево было 20 лет назад. Следующее лучшее время — сегодня.", author: "Китайская пословица" },
-            { text: "Ты никогда не сможешь пересечь океан, пока не наберешься смелости потерять берег из виду.", author: "Христофор Колумб" },
-            { text: "Если ты не можешь объяснить это просто, значит, ты сам этого не понимаешь.", author: "Альберт Эйнштейн" },
-            { text: "Гений — это 1% вдохновения и 99% пота.", author: "Томас Эдисон" },
-            { text: "Не откладывай на завтра то, что можно сделать сегодня.", author: "Бенджамин Франклин" },
-            { text: "Дорогу осилит идущий.", author: "Народная мудрость" },
-            { text: "Лучше поздно, чем никогда.", author: "Тит Ливий" },
-            { text: "В здоровом теле — здоровый дух.", author: "Ювенал" },
-            { text: "Только тот, кто учится, идет вперед.", author: "Неизвестный автор" },
-            { text: "Ты не можешь вернуться в прошлое и изменить начало, но ты можешь начать сейчас и изменить конец.", author: "Неизвестный автор" },
-            { text: "Человек, который никогда не ошибается, — это тот, кто ничего не делает.", author: "Теодор Рузвельт" },
-            { text: "Учись так, как будто тебе предстоит жить вечно; живи так, как будто тебе предстоит умереть завтра.", author: "О. Генри" },
-            { text: "Стремитесь не к успеху, а к ценностям, которые он дает.", author: "Альберт Эйнштейн" },
-            { text: "Смысл жизни в том, чтобы найти своё призвание.", author: "Неизвестный автор" },
-            { text: "Человек — это то, что он делает.", author: "Жан-Поль Сартр" },
-            { text: "Лучший способ предсказать будущее — это создать его.", author: "Питер Друкер" },
-            { text: "Всё, что нас не убивает, делает нас сильнее.", author: "Фридрих Ницше" },
-            { text: "Кто хочет — ищет способ, кто не хочет — ищет причину.", author: "Сократ" },
-            { text: "Я знаю только то, что ничего не знаю.", author: "Сократ" },
-            { text: "Секрет успеха — начать.", author: "Марк Твен" },
-            { text: "Если ты хочешь изменить мир, начни с себя.", author: "Махатма Ганди" },
-            { text: "Не бойся, что не знаешь. Бойся, что не учишься.", author: "Китайская мудрость" },
-            { text: "Всё гениальное просто.", author: "Иосиф Бродский" },
-            { text: "Знание — сила.", author: "Фрэнсис Бэкон" }
+            { text: "Лучшее время посадить дерево было 20 лет назад. Следующее лучшее — сегодня.", author: "Китайская пословица" }
         ];
 
-        function getRandomQuote() {
-            const randomIndex = Math.floor(Math.random() * quotes.length);
-            return quotes[randomIndex];
-        }
+        function getRandomQuote() { return quotes[Math.floor(Math.random() * quotes.length)]; }
 
         function getGradientForSubject(subj) {
             if (!subj) return "linear-gradient(135deg, #0B3B60 0%, #4B0082 100%)"; 
             subj = subj.toLowerCase();
             if (subj.includes("биолог")) return "linear-gradient(135deg, #1b5e20 0%, #4caf50 100%)"; 
-            if (subj.includes("алгеб") || subj.includes("матем") || subj.includes("геометр") || subj.includes("статист")) return "linear-gradient(135deg, #0d47a1 0%, #42a5f5 100%)"; 
+            if (subj.includes("алгеб") || subj.includes("матем") || subj.includes("геометр")) return "linear-gradient(135deg, #0d47a1 0%, #42a5f5 100%)"; 
             if (subj.includes("физик")) return "linear-gradient(135deg, #4a148c 0%, #9c27b0 100%)"; 
             if (subj.includes("истор")) return "linear-gradient(135deg, #3e2723 0%, #8d6e63 100%)"; 
-            if (subj.includes("русск") || subj.includes("литер") || subj.includes("разговор")) return "linear-gradient(135deg, #b71c1c 0%, #ef5350 100%)"; 
+            if (subj.includes("русск") || subj.includes("литер")) return "linear-gradient(135deg, #b71c1c 0%, #ef5350 100%)"; 
             if (subj.includes("англ")) return "linear-gradient(135deg, #01579b 0%, #29b6f6 100%)"; 
             if (subj.includes("географ")) return "linear-gradient(135deg, #33691e 0%, #8bc34a 100%)"; 
             if (subj.includes("труд")) return "linear-gradient(135deg, #e65100 0%, #ff9800 100%)"; 
-            if (subj.includes("ф-ра") || subj.includes("физ-ра")) return "linear-gradient(135deg, #004d40 0%, #009688 100%)"; 
-            if (subj.includes("информ")) return "linear-gradient(135deg, #263238 0%, #607d8b 100%)"; 
-            if (subj.includes("изо") || subj.includes("музык")) return "linear-gradient(135deg, #880e4f 0%, #e91e63 100%)"; 
+            if (subj.includes("ф-ра")) return "linear-gradient(135deg, #004d40 0%, #009688 100%)"; 
             return "linear-gradient(135deg, #0B3B60 0%, #4B0082 100%)"; 
         }
 
@@ -202,101 +131,64 @@
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
-            const widgetBg = document.getElementById('widget-bg');
-            const dayName = document.getElementById('day-name');
-            const clock = document.getElementById('clock');
-            const status = document.getElementById('status');
-            const subj = document.getElementById('subj');
-            const time = document.getElementById('time');
-            const cab = document.getElementById('cab');
-            const nextBlock = document.getElementById('next');
-            
             const q = getRandomQuote();
-            // Цитата в кавычках, автор без кавычек
             document.getElementById('quote-text').innerText = '«' + q.text + '»';
             document.getElementById('quote-author').innerText = q.author;
+            document.getElementById('day-name').innerText = daysOfWeek[d];
+            document.getElementById('clock').innerText = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
 
+            const nextBlock = document.getElementById('next');
             nextBlock.innerHTML = "";
-            dayName.innerText = daysOfWeek[d];
-
-            const hh = now.getHours().toString().padStart(2, '0');
-            const mm = now.getMinutes().toString().padStart(2, '0');
-            clock.innerText = hh + ":" + mm;
 
             if (d === 0 || d === 6) {
-                status.innerText = "СТАТУС";
-                subj.innerText = "ВЫХОДНОЙ";
-                time.innerText = "Отдыхай";
-                cab.innerText = "Дома";
+                document.getElementById('status').innerText = "СТАТУС";
+                document.getElementById('subj').innerText = "ВЫХОДНОЙ";
+                document.getElementById('time').innerText = "Отдыхай";
+                document.getElementById('cab').innerText = "Дома";
                 nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Нет уроков</div>";
-                widgetBg.style.background = getGradientForSubject("выходной"); 
-                return;
-            }
-
-            if (m < 800) {
-                status.innerText = "СТАТУС";
-                subj.innerText = "ДОБРОЕ УТРО";
-                time.innerText = "Спи пока";
-                cab.innerText = "Уроки позже";
-                nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Всё будет</div>";
-                widgetBg.style.background = getGradientForSubject(""); 
+                document.getElementById('widget-bg').style.background = getGradientForSubject("");
                 return;
             }
 
             const today = schedule[d];
-            if (!today) {
-                 status.innerText = "НЕТ РАСПИСАНИЯ";
-                 return;
-            }
-
-            let curr = -1;
-            let nextI = -1;
+            let curr = -1, nextI = -1;
 
             for (let i = 0; i < today.length; i++) {
-                const lessonBell = bells[today[i].mark];
-                if (m >= lessonBell.s && m < lessonBell.e) {
-                    curr = i; 
-                    nextI = i + 1; 
-                    break;
-                } else if (m < lessonBell.s) {
-                    nextI = i; 
-                    break;
-                }
+                const bell = bells[today[i].mark];
+                if (m >= bell.s && m < bell.e) { curr = i; nextI = i + 1; break; }
+                else if (m < bell.s) { nextI = i; break; }
             }
 
             if (curr !== -1) {
-                status.innerText = "СЕЙЧАС ИДЁТ";
-                subj.innerText = today[curr].subj;
-                time.innerText = f(bells[today[curr].mark].s) + " - " + f(bells[today[curr].mark].e);
-                cab.innerText = today[curr].cab !== "-" ? "каб. " + today[curr].cab : "ОБЖ";
-                widgetBg.style.background = getGradientForSubject(today[curr].subj);
+                document.getElementById('status').innerText = "СЕЙЧАС ИДЁТ";
+                document.getElementById('subj').innerText = today[curr].subj;
+                document.getElementById('time').innerText = f(bells[today[curr].mark].s) + " - " + f(bells[today[curr].mark].e);
+                document.getElementById('cab').innerText = "каб. " + today[curr].cab;
+                document.getElementById('widget-bg').style.background = getGradientForSubject(today[curr].subj);
             } else if (nextI !== -1) {
-                status.innerText = "СКОРО УРОК";
-                subj.innerText = today[nextI].subj;
-                time.innerText = f(bells[today[nextI].mark].s);
-                cab.innerText = today[nextI].cab !== "-" ? "каб. " + today[nextI].cab : "ОБЖ";
-                widgetBg.style.background = getGradientForSubject(today[nextI].subj);
+                document.getElementById('status').innerText = "СКОРО УРОК";
+                document.getElementById('subj').innerText = today[nextI].subj;
+                document.getElementById('time').innerText = f(bells[today[nextI].mark].s);
+                document.getElementById('cab').innerText = "каб. " + today[nextI].cab;
+                document.getElementById('widget-bg').style.background = getGradientForSubject(today[nextI].subj);
             } else {
-                status.innerText = "СТАТУС";
-                subj.innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
-                time.innerText = "Отдыхай";
-                cab.innerText = "Дома";
-                widgetBg.style.background = getGradientForSubject(""); 
+                document.getElementById('status').innerText = "СТАТУС";
+                document.getElementById('subj').innerText = "УРОКИ ЗАКОНЧИЛИСЬ";
+                document.getElementById('time').innerText = "Отдыхай";
+                document.getElementById('cab').innerText = "Дома";
                 return;
             }
 
             let count = 0;
             for (let j = nextI; j < today.length; j++) {
-                if (today[j]) {
-                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • " + (today[j].cab !== "-" ? today[j].cab : "ОБЖ") + "</div></div>";
+                if (today[j] && count < 4) { // Ограничил до 4 уроков, чтобы влезло
+                    nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • " + today[j].cab + "</div></div>";
                     count++;
                 }
             }
-            if (count === 0) nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Больше нет</div>";
         }
 
         function f(v) { let s = v.toString().padStart(4, '0'); return s.substring(0, 2) + ":" + s.substring(2); }
-
         update();
         setInterval(update, 60000);
     </script>
