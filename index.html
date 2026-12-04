@@ -123,9 +123,9 @@
         }
 
         function update() {
-            // ТЕСТОВОЕ ВРЕМЯ: 12:30 (ставим 5-й день - Пятница)
+            // ТЕСТОВОЕ ВРЕМЯ: Понедельник, 12:30
             let now = new Date();
-            let diff = 5 - now.getDay(); 
+            let diff = 1 - now.getDay(); 
             now.setDate(now.getDate() + diff); 
             now.setHours(12); 
             now.setMinutes(30);
