@@ -12,7 +12,6 @@
             display: flex; justify-content: center; align-items: center;
         }
         
-        /* Убрали border-radius, чтобы углы были острыми */
         .widget {
             width: 100vw; 
             height: 100vh; 
@@ -37,7 +36,7 @@
         .day-name { color: #fff; }
         .current-time { color: #e0e0a0; }
 
-        .content { display: flex; gap: 8px; flex: 1; margin-bottom: 8px; }
+        .content { display: flex; gap: 8px; flex: 1; }
         
         .left { 
             background: rgba(0,0,0,0.3); border-radius: 14px; 
@@ -52,7 +51,7 @@
         .status { font-size: 10px; color: #ccc; font-weight: bold; margin-bottom: 4px; }
         .subj { font-size: 16px; font-weight: bold; margin-bottom: 4px; color: white; }
         .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
+        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; margin-bottom: 15px; }
         
         .next-title { font-size: 10px; color: #ccc; margin-bottom: 6px; font-weight: bold; }
         .next-item { 
@@ -62,18 +61,16 @@
         .next-item:last-child { border-bottom: none; margin-bottom: 0; }
         .next-time { color: #ccc; font-size: 9px; }
 
-        /* Блок цитаты - сделал его узким (в столбик) */
+        /* Цитата теперь внутри левого блока */
         .quote-block {
             background: rgba(0,0,0,0.4);
             border-radius: 10px;
             padding: 8px;
-            text-align: left; /* Текст прижат влево */
+            text-align: left; 
             border-left: 3px solid #e0e0a0;
-            width: 60%; /* Блок занимает 60% ширины, остальное пустое */
-            align-self: flex-start; /* Прижат к левому краю */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+            width: 100%; 
+            box-sizing: border-box;
+            margin-top: auto; /* Прижимаем к низу блока */
         }
         .quote-text {
             font-size: 10px; 
@@ -98,21 +95,25 @@
         </div>
 
         <div class="content">
+            <!-- ЛЕВЫЙ БЛОК -->
             <div class="left">
                 <div class="status" id="status">ЗАГРУЗКА...</div>
                 <div class="subj" id="subj">-</div>
                 <div class="time" id="time">--:--</div>
                 <div class="cab" id="cab">-</div>
+                
+                <!-- ЦИТАТА ТЕПЕРЬ ЗДЕСЬ -->
+                <div class="quote-block">
+                    <div class="quote-text" id="quote-text">Загрузка...</div>
+                    <div class="quote-author" id="quote-author">-</div>
+                </div>
             </div>
+
+            <!-- ПРАВЫЙ БЛОК -->
             <div class="right">
                 <div class="next-title">ДАЛЬШЕ</div>
                 <div id="next"></div>
             </div>
-        </div>
-
-        <div class="quote-block">
-            <div class="quote-text" id="quote-text">Загрузка...</div>
-            <div class="quote-author" id="quote-author">-</div>
         </div>
     </div>
 
@@ -302,4 +303,4 @@
         setInterval(update, 60000);
     </script>
 </body>
-</html>
+    </html>
