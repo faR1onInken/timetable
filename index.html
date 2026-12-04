@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        /* Жестко фиксируем размеры под виджет 2х3 (примерно 360x540) */
         html, body {
             margin: 0; padding: 0; 
             background-color: #121212; 
@@ -102,11 +101,8 @@
             { text: "Единственный способ сделать отличную работу — любить то, что ты делаешь.", author: "Стив Джобс" },
             { text: "Успех — это способность идти от неудачи к неудаче, не теряя энтузиазма.", author: "Уинстон Черчилль" },
             { text: "Образование — самое мощное оружие, которым можно изменить мир.", author: "Нельсон Мандела" },
-            { text: "Мы не можем решить наши проблемы тем же мышлением, которым мы их создали.", author: "Альберт Эйнштейн" },
             { text: "Не важно, как медленно ты идешь, главное — ты не останавливаешься.", author: "Конфуций" },
-            { text: "Будь тем изменением, которое ты хочешь видеть в мире.", author: "Махатма Ганди" },
-            { text: "Ты не можешь изменить направление ветра, но можешь настроить паруса.", author: "Неизвестный автор" },
-            { text: "Лучшее время посадить дерево было 20 лет назад. Следующее лучшее — сегодня.", author: "Китайская пословица" }
+            { text: "Будь тем изменением, которое ты хочешь видеть в мире.", author: "Махатма Ганди" }
         ];
 
         function getRandomQuote() { return quotes[Math.floor(Math.random() * quotes.length)]; }
@@ -127,7 +123,13 @@
         }
 
         function update() {
-            const now = new Date();
+            // ТЕСТОВОЕ ВРЕМЯ: 12:30 (ставим 5-й день - Пятница)
+            let now = new Date();
+            let diff = 5 - now.getDay(); 
+            now.setDate(now.getDate() + diff); 
+            now.setHours(12); 
+            now.setMinutes(30);
+
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -140,17 +142,16 @@
             const nextBlock = document.getElementById('next');
             nextBlock.innerHTML = "";
 
-            if (d === 0 || d === 6) {
+            const today = schedule[d];
+            if (!today) {
                 document.getElementById('status').innerText = "СТАТУС";
                 document.getElementById('subj').innerText = "ВЫХОДНОЙ";
                 document.getElementById('time').innerText = "Отдыхай";
                 document.getElementById('cab').innerText = "Дома";
                 nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Нет уроков</div>";
-                document.getElementById('widget-bg').style.background = getGradientForSubject("");
                 return;
             }
 
-            const today = schedule[d];
             let curr = -1, nextI = -1;
 
             for (let i = 0; i < today.length; i++) {
@@ -181,7 +182,7 @@
 
             let count = 0;
             for (let j = nextI; j < today.length; j++) {
-                if (today[j] && count < 4) { // Ограничил до 4 уроков, чтобы влезло
+                if (today[j] && count < 4) {
                     nextBlock.innerHTML += "<div class='next-item'>" + today[j].subj + "<div class='next-time'>" + f(bells[today[j].mark].s) + " • " + today[j].cab + "</div></div>";
                     count++;
                 }
