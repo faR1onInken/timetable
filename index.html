@@ -39,14 +39,16 @@
 
         .content { display: flex; gap: 8px; flex: 1; margin-bottom: 8px; }
         
+        /* Левый блок - строго в столбик и потемнее */
         .left { 
-            background: rgba(255,255,255,0.1); border-radius: 14px; 
+            background: rgba(0,0,0,0.25); border-radius: 14px; 
             padding: 12px; flex: 1; display: flex; flex-direction: column; 
             justify-content: flex-start; 
             backdrop-filter: blur(5px); 
         }
+        /* Правый блок - тоже потемнее */
         .right { 
-            background: rgba(255,255,255,0.05); border-radius: 14px; 
+            background: rgba(0,0,0,0.15); border-radius: 14px; 
             padding: 10px; flex: 1.2; display: flex; flex-direction: column;
             backdrop-filter: blur(5px);
         }
@@ -54,7 +56,7 @@
         .status { font-size: 10px; color: #ccc; font-weight: bold; margin-bottom: 6px; }
         .subj { font-size: 16px; font-weight: bold; margin-bottom: 4px; color: white; }
         .time { color: #e0e0a0; font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
+        .cab { font-size: 10px; color: #ccc; background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; display: inline-block; align-self: flex-start; }
         
         .next-title { font-size: 10px; color: #ccc; margin-bottom: 6px; font-weight: bold; }
         .next-item { 
@@ -65,7 +67,7 @@
         .next-time { color: #ccc; font-size: 9px; }
 
         .quote-block {
-            background: rgba(0,0,0,0.2);
+            background: rgba(0,0,0,0.3);
             border-radius: 10px;
             padding: 8px;
             text-align: center;
@@ -176,7 +178,6 @@
 
         const daysOfWeek = ["ВОСКРЕСЕНЬЕ", "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"];
 
-        // Только мощные и мотивирующие цитаты
         const quotes = [
             { text: "Выбери себе работу по душе, и тебе не придется работать ни одного дня в своей жизни.", author: "Конфуций" },
             { text: "Единственный способ сделать отличную работу — любить то, что ты делаешь.", author: "Стив Джобс" },
