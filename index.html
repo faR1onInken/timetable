@@ -123,13 +123,7 @@
         }
 
         function update() {
-            // ТЕСТОВОЕ ВРЕМЯ: Понедельник, 12:30
-            let now = new Date();
-            let diff = 1 - now.getDay(); 
-            now.setDate(now.getDate() + diff); 
-            now.setHours(12); 
-            now.setMinutes(30);
-
+            const now = new Date(); // РЕАЛЬНОЕ ВРЕМЯ
             const d = now.getDay();
             const m = now.getHours() * 100 + now.getMinutes();
             
@@ -142,14 +136,30 @@
             const nextBlock = document.getElementById('next');
             nextBlock.innerHTML = "";
 
-            const today = schedule[d];
-            if (!today) {
+            if (d === 0 || d === 6) {
                 document.getElementById('status').innerText = "СТАТУС";
                 document.getElementById('subj').innerText = "ВЫХОДНОЙ";
                 document.getElementById('time').innerText = "Отдыхай";
                 document.getElementById('cab').innerText = "Дома";
                 nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Нет уроков</div>";
+                document.getElementById('widget-bg').style.background = getGradientForSubject("");
                 return;
+            }
+
+            if (m < 800) {
+                document.getElementById('status').innerText = "СТАТУС";
+                document.getElementById('subj').innerText = "ДОБРОЕ УТРО";
+                document.getElementById('time').innerText = "Спи пока";
+                document.getElementById('cab').innerText = "Уроки позже";
+                nextBlock.innerHTML = "<div style='color:#ccc;font-size:11px;'>Всё будет</div>";
+                document.getElementById('widget-bg').style.background = getGradientForSubject(""); 
+                return;
+            }
+
+            const today = schedule[d];
+            if (!today) {
+                 document.getElementById('status').innerText = "НЕТ РАСПИСАНИЯ";
+                 return;
             }
 
             let curr = -1, nextI = -1;
